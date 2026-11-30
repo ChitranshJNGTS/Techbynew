@@ -1123,9 +1123,6 @@
 
 
 
-
-
-
 import { useState } from "react";
 
 import {
@@ -1186,15 +1183,15 @@ export default function Navbar() {
 
   // Desktop Navigation Styling
   const navItem = (active = false) =>
-    `group relative flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+    `group relative flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
       active
-        ? "bg-emerald-100 border border-emerald-200 text-emerald-900"
-        : "text-slate-900 hover:text-emerald-700 hover:bg-slate-50"
+        ? "bg-emerald-50 border border-emerald-200 text-emerald-900"
+        : "text-slate-700 hover:text-emerald-700 hover:bg-slate-50"
     }`;
 
   // Mobile Navigation Styling
   const mobileItem = (active = false) =>
-    `flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+    `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
       active
         ? "bg-emerald-50 text-emerald-900"
         : "text-slate-600 hover:bg-slate-100 hover:text-emerald-700"
@@ -1206,12 +1203,13 @@ export default function Navbar() {
       onSubmit={handleSearch}
       className={
         mobile
-          ? "lg:hidden flex-1 max-w-[250px] sm:max-w-[320px]"
-          : "hidden xl:flex relative w-[230px] 2xl:w-[280px] ml-auto"
+          ? "lg:hidden flex-1 max-w-[230px] sm:max-w-[280px]"
+          : "hidden xl:flex relative w-[210px] 2xl:w-[240px] ml-auto"
       }
     >
       <div className="relative w-full">
-        <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none" />
+
+        <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
 
         <input
           type="text"
@@ -1219,16 +1217,17 @@ export default function Navbar() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search jobs..."
           aria-label="Search jobs"
-          className="w-full h-11 pl-10 pr-11 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/10"
+          className="w-full h-10 pl-9 pr-10 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/10"
         />
 
         <button
           type="submit"
           aria-label="Search jobs"
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition"
+          className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition"
         >
           <FaSearch className="text-xs" />
         </button>
+
       </div>
     </form>
   );
@@ -1243,7 +1242,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
           {/* MAIN NAVBAR */}
-          <div className="h-[72px] lg:h-[80px] flex items-center justify-between gap-4">
+          <div className="h-[64px] lg:h-[68px] flex items-center justify-between gap-3">
 
             {/* LOGO */}
             <Link
@@ -1254,13 +1253,13 @@ export default function Navbar() {
               <img
                 src={logo}
                 alt="TechBy"
-                className="h-11 sm:h-11 lg:h-20 w-auto object-contain"
+                className="h-9 sm:h-9 lg:h-14 w-auto object-contain"
               />
             </Link>
 
             {/* DESKTOP NAVIGATION */}
-            <div className="hidden lg:flex items-center ml-5">
-              <div className="flex items-center gap-1">
+            <div className="hidden lg:flex items-center ml-3">
+              <div className="flex items-center gap-0.5">
 
                 {/* HOME */}
                 <Link
@@ -1271,7 +1270,9 @@ export default function Navbar() {
                   className={navItem(isActive("/"))}
                 >
                   <FaHome className="text-sm text-emerald-600" />
-                  <span className="text-lg font-semibold">Home</span>
+                  <span className="text-sm font-semibold">
+                    Home
+                  </span>
                 </Link>
 
                 {/* JOBS */}
@@ -1283,7 +1284,9 @@ export default function Navbar() {
                   className={navItem(jobsActive)}
                 >
                   <FaBriefcase className="text-sm text-emerald-600" />
-                  <span className="text-lg font-semibold">Jobs</span>
+                  <span className="text-sm font-semibold">
+                    Jobs
+                  </span>
                 </Link>
 
                 {/* VENDOR TRACKER */}
@@ -1295,7 +1298,9 @@ export default function Navbar() {
                   className={navItem(isVendorTracker)}
                 >
                   <FaUsers className="text-sm text-emerald-600" />
-                  <span className="text-lg font-semibold">Vendor Tracker</span>
+                  <span className="text-sm font-semibold">
+                    Vendor Tracker
+                  </span>
                 </Link>
 
               </div>
@@ -1307,7 +1312,7 @@ export default function Navbar() {
             {/* RECRUITER LOGIN */}
             <Link
               to="/recruiter/login"
-              className={`hidden lg:flex items-center gap-2.5 px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+              className={`hidden lg:flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
                 isRecruiterLogin
                   ? "bg-emerald-700 text-white"
                   : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/15"
@@ -1331,12 +1336,12 @@ export default function Navbar() {
               }
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
-              className="lg:hidden shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all"
+              className="lg:hidden shrink-0 flex items-center justify-center w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all"
             >
               {menuOpen ? (
-                <FaTimes className="text-lg" />
+                <FaTimes className="text-base" />
               ) : (
-                <FaBars className="text-lg" />
+                <FaBars className="text-base" />
               )}
             </button>
 
@@ -1354,7 +1359,7 @@ export default function Navbar() {
       >
         <div className="bg-white border-b border-slate-200 shadow-xl">
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
 
             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2">
 
@@ -1411,7 +1416,7 @@ export default function Navbar() {
               <Link
                 to="/recruiter/login"
                 onClick={closeMenu}
-                className="flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl text-sm font-bold transition-all duration-200"
+                className="flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-sm font-bold transition-all duration-200"
               >
                 <FaUserTie />
                 Recruiter Login

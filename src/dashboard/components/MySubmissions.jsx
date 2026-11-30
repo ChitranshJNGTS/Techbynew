@@ -1323,21 +1323,25 @@ export default function MySubmissions() {
       <div className="mx-auto max-w-[1600px] space-y-6">
         {/* PAGE HEADING */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-              <span>Recruiter Workspace</span>
-              <ChevronRight size={13} />
-              <span className="text-slate-600">My Submissions</span>
-            </div>
 
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              My Submissions
-            </h1>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Manage candidate submissions and track their progress with clients.
+            <div>
+          <div className="flex items-center gap-2 mb-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+
+            <p className="text-[10px] font-bold uppercase tracking-[1.8px] text-emerald-700">
+             Recruiter Workspace
             </p>
           </div>
+
+          <h1 className="text-[25px] sm:text-[30px] font-extrabold tracking-tight text-slate-900">
+             My Submissions
+          </h1>
+
+          <p className="text-[12px] sm:text-[13px] text-slate-500 mt-1.5">
+             Manage candidate submissions and track their progress with clients.
+          </p>
+        </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button

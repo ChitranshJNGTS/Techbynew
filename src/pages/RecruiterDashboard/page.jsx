@@ -1,6 +1,5 @@
 
 import React, { useEffect, useState } from "react";
-
 import {
   LayoutDashboard,
   BriefcaseBusiness,
@@ -11,13 +10,10 @@ import {
   X,
   UserCircle,
   Headset,
-  Users,
-  Building2,
   ChevronRight,
   ShieldCheck,
   LoaderCircle,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 
 import {
@@ -27,14 +23,11 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import {
-  signOut,
-  onAuthStateChanged,
-} from "firebase/auth";
-
+import { signOut, onAuthStateChanged } from "firebase/auth";
 import { auth } from "../../../firebase";
+import logo from "../../assets/logo.png";
 
-const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 const RecruiterDashboard = () => {
   const navigate = useNavigate();
@@ -45,6 +38,7 @@ const RecruiterDashboard = () => {
   const [logoutLoading, setLogoutLoading] = useState(false);
   const [logoutError, setLogoutError] = useState("");
 
+  const [profileLoading, setProfileLoading] = useState(true);
   const [profile, setProfile] = useState({
     name: "Recruiter",
     role: "US IT Recruiter",
@@ -52,12 +46,6 @@ const RecruiterDashboard = () => {
     companyName: "",
     avatar: null,
   });
-
-  const [profileLoading, setProfileLoading] = useState(true);
-
-  // --------------------------------------------------
-  // RECRUITER NAVIGATION
-  // --------------------------------------------------
 
   const menuItems = [
     {
@@ -81,23 +69,6 @@ const RecruiterDashboard = () => {
           path: "/recruiter/submissions",
           icon: FileText,
           description: "Track candidate submissions",
-        },
-      ],
-    },
-    {
-      section: "MANAGEMENT",
-      items: [
-        {
-          name: "Candidates",
-          path: "/recruiter/candidates",
-          icon: Users,
-          description: "Manage your candidates",
-        },
-        {
-          name: "Vendor Management",
-          path: "/recruiter/vendors",
-          icon: Building2,
-          description: "Manage vendor relationships",
         },
       ],
     },
@@ -130,116 +101,89 @@ const RecruiterDashboard = () => {
   );
 
   const activeMenu = activeItem?.name || "Overview";
-
   const pageDescription =
     activeItem?.description || "Your recruitment overview";
 
-  // --------------------------------------------------
-  // FETCH AUTHENTICATED RECRUITER PROFILE
-  // --------------------------------------------------
+  const initials =
+    profile.name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0].toUpperCase())
+      .join("") || "R";
 
+  // FETCH RECRUITER PROFILE
   useEffect(() => {
     let isMounted = true;
 
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      async (user) => {
-        if (!user) {
-          if (isMounted) {
-            setProfileLoading(false);
-            navigate("/recruiter/login", { replace: true });
-          }
-          return;
-        }
-
-        try {
-          if (!API_URL) {
-            throw new Error("API URL is not configured.");
-          }
-
-          const token = await user.getIdToken();
-
-          const response = await fetch(
-            `${API_URL}/recruiters/me`,
-            {
-              method: "GET",
-              headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-              },
-            }
-          );
-
-          const data = await response.json().catch(() => ({}));
-
-          if (!response.ok) {
-            throw new Error(
-              data.message ||
-                data.error ||
-                "Unable to fetch recruiter profile."
-            );
-          }
-
-          const recruiter =
-            data.recruiter || data.data?.recruiter;
-
-          if (!recruiter) {
-            throw new Error("Recruiter profile not found.");
-          }
-
-          if (isMounted) {
-            setProfile({
-              name:
-                recruiter.name ||
-                user.displayName ||
-                "Recruiter",
-
-              role:
-                recruiter.jobTitle ||
-                "US IT Recruiter",
-
-              email:
-                recruiter.email ||
-                user.email ||
-                "",
-
-              companyName:
-                recruiter.companyName || "",
-
-              avatar:
-                recruiter.avatar ||
-                recruiter.photoURL ||
-                user.photoURL ||
-                null,
-            });
-          }
-        } catch (error) {
-          console.error("Recruiter profile error:", error);
-
-          if (isMounted) {
-            setProfile({
-              name: user.displayName || "Recruiter",
-              role: "US IT Recruiter",
-              email: user.email || "",
-              companyName: "",
-              avatar: user.photoURL || null,
-            });
-          }
-        } finally {
-          if (isMounted) {
-            setProfileLoading(false);
-          }
-        }
-      },
-      (error) => {
-        console.error("Firebase authentication error:", error);
-
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!user) {
         if (isMounted) {
           setProfileLoading(false);
           navigate("/recruiter/login", { replace: true });
         }
+        return;
       }
-    );
+
+      try {
+        if (!API_URL) {
+          throw new Error("API URL is not configured.");
+        }
+
+        const token = await user.getIdToken();
+
+        const response = await fetch(`${API_URL}/recruiters/me`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(
+            data.message ||
+              data.error ||
+              "Unable to fetch recruiter profile."
+          );
+        }
+
+        const recruiter = data.recruiter || data.data?.recruiter;
+
+        if (!recruiter) {
+          throw new Error("Recruiter profile not found.");
+        }
+
+        if (isMounted) {
+          setProfile({
+            name: recruiter.name || user.displayName || "Recruiter",
+            role: recruiter.jobTitle || "US IT Recruiter",
+            email: recruiter.email || user.email || "",
+            companyName: recruiter.companyName || "",
+            avatar:
+              recruiter.avatar ||
+              recruiter.photoURL ||
+              user.photoURL ||
+              null,
+          });
+        }
+      } catch (error) {
+        console.error("Recruiter profile error:", error);
+
+        if (isMounted) {
+          setProfile({
+            name: user.displayName || "Recruiter",
+            role: "US IT Recruiter",
+            email: user.email || "",
+            companyName: "",
+            avatar: user.photoURL || null,
+          });
+        }
+      } finally {
+        if (isMounted) setProfileLoading(false);
+      }
+    });
 
     return () => {
       isMounted = false;
@@ -247,18 +191,12 @@ const RecruiterDashboard = () => {
     };
   }, [navigate]);
 
-  // --------------------------------------------------
-  // CLOSE MOBILE SIDEBAR ON ROUTE CHANGE
-  // --------------------------------------------------
-
+  // CLOSE MOBILE SIDEBAR
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  // --------------------------------------------------
   // LOGOUT
-  // --------------------------------------------------
-
   const handleLogout = async () => {
     if (logoutLoading) return;
 
@@ -272,81 +210,50 @@ const RecruiterDashboard = () => {
       localStorage.removeItem("recruiterActiveMenu");
 
       setShowLogoutModal(false);
-
       navigate("/recruiter/login", { replace: true });
     } catch (error) {
       console.error("Recruiter logout error:", error);
-
-      setLogoutError(
-        "Unable to sign out. Please try again."
-      );
+      setLogoutError("Unable to sign out. Please try again.");
     } finally {
       setLogoutLoading(false);
     }
   };
 
-  // --------------------------------------------------
-  // PROFILE HELPERS
-  // --------------------------------------------------
-
-  const initials = profile.name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
-
-  // --------------------------------------------------
-  // SIDEBAR
-  // --------------------------------------------------
-
+  // SIDEBAR CONTENT
   const SidebarContent = () => (
     <>
-      {/* BRAND */}
-      <div className="h-[76px] shrink-0 px-5 flex items-center justify-between border-b border-white/[0.08]">
-
+      <div className="h-[76px] shrink-0 px-5 flex items-center justify-between border-b border-slate-200">
         <button
           onClick={() => navigate("/recruiter")}
-          className="flex items-center gap-3 text-left"
+          className="flex flex-col items-start"
         >
-          <div className="h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-            <span className="text-white text-2xl font-black">
-              T
-            </span>
-          </div>
-
-          <div>
-            <h2 className="text-[22px] font-extrabold tracking-tight text-white leading-none">
-              TECH<span className="text-emerald-400">BY</span>
-            </h2>
-
-            <p className="text-[9px] text-slate-400 font-semibold uppercase tracking-[2px] mt-1.5">
-              Recruiter Workspace
-            </p>
-          </div>
+          <img
+            src={logo}
+            alt="TechBy"
+            className="h-9 w-auto max-w-[160px] object-contain"
+          />
+          <span className="ml-3 text-[9px] font-extrabold uppercase tracking-[1.5px] text-emerald-700">
+            Recruiter Management
+          </span>
         </button>
 
         <button
           onClick={() => setSidebarOpen(false)}
-          className="lg:hidden p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition"
+          className="lg:hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100"
           aria-label="Close navigation"
         >
           <X size={20} />
         </button>
       </div>
 
-      {/* NAVIGATION */}
-      <nav className="flex-1 overflow-y-auto px-4 py-6 custom-scrollbar">
-
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-5">
         {menuItems.map((section) => (
-          <div key={section.section} className="mb-7">
-
-            <p className="px-3 mb-3 text-[10px] font-bold tracking-[1.8px] text-slate-500">
+          <div key={section.section} className="mb-6">
+            <p className="mb-2 px-3 text-[10px] font-extrabold tracking-[1.5px] text-slate-400">
               {section.section}
             </p>
 
-            <div className="space-y-1">
-
+            <div className="space-y-1.5">
               {section.items.map((item) => {
                 const Icon = item.icon;
 
@@ -356,253 +263,196 @@ const RecruiterDashboard = () => {
                     to={item.path}
                     end={item.end || false}
                     className={({ isActive }) =>
-                      `group relative flex items-center justify-between px-3.5 py-3 rounded-xl text-[13px] font-medium transition-all duration-200 ${
+                      `flex items-center justify-between rounded-xl px-3 py-2.5 text-[12px] font-bold transition ${
                         isActive
-                          ? "bg-emerald-500 text-white shadow-md shadow-emerald-950/30"
-                          : "text-slate-400 hover:bg-white/[0.06] hover:text-white"
+                          ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/15"
+                          : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
                       }`
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        <div className="flex items-center gap-3">
-                          <Icon
-                            size={18}
-                            strokeWidth={isActive ? 2.3 : 1.8}
-                            className={
-                              isActive
-                                ? "text-white"
-                                : "text-slate-400 group-hover:text-emerald-400"
-                            }
-                          />
+                        <span className="flex items-center gap-3">
+                          <span
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                              isActive ? "bg-white/15" : "bg-slate-100"
+                            }`}
+                          >
+                            <Icon size={17} />
+                          </span>
+                          {item.name}
+                        </span>
 
-                          <span>{item.name}</span>
-                        </div>
-
-                        {isActive && (
-                          <ChevronRight
-                            size={15}
-                            className="text-white/80"
-                          />
-                        )}
+                        {isActive && <ChevronRight size={16} />}
                       </>
                     )}
                   </NavLink>
                 );
               })}
-
             </div>
           </div>
         ))}
-
       </nav>
 
-      {/* SIDEBAR FOOTER */}
-      <div className="shrink-0 p-4 border-t border-white/[0.08]">
-
-        {/* ACCOUNT CARD */}
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.05] border border-white/[0.06]">
-
+      <div className="shrink-0 border-t border-slate-200 p-3">
+        <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2.5">
           {profile.avatar ? (
             <img
               src={profile.avatar}
-              alt="Recruiter profile"
-              className="w-10 h-10 rounded-xl object-cover border border-white/10"
+              alt="Recruiter"
               referrerPolicy="no-referrer"
+              className="h-9 w-9 shrink-0 rounded-lg object-cover"
             />
           ) : (
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold text-sm">
-              {initials || "R"}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-xs font-bold text-white">
+              {initials}
             </div>
           )}
 
-          <div className="flex-1 min-w-0">
-            <p className="text-[12px] font-semibold text-white truncate">
-              {profileLoading ? "Loading profile..." : profile.name}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12px] font-bold text-slate-800">
+              {profileLoading ? "Loading..." : profile.name}
             </p>
-
-            <p className="text-[10px] text-slate-400 truncate mt-1">
+            <p className="mt-0.5 truncate text-[10px] text-slate-500">
               {profile.role}
             </p>
           </div>
 
           <button
             onClick={() => navigate("/recruiter/settings")}
-            title="Account settings"
             aria-label="Account settings"
-            className="p-1.5 text-slate-400 hover:text-emerald-400 transition"
+            className="rounded-lg p-2 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
           >
             <UserCircle size={18} />
           </button>
         </div>
 
-        {/* LOGOUT */}
         <button
           onClick={() => setShowLogoutModal(true)}
-          className="mt-3 w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
+          className="mt-2.5 flex w-full items-center gap-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-[12px] font-bold text-red-600 transition hover:bg-red-100"
         >
-          <LogOut size={18} />
+          <LogOut size={17} />
           Sign out
         </button>
 
-        <p className="text-center text-[10px] text-slate-600 mt-3">
-          TechBy Recruitment Platform
+        <p className="mt-3 text-center text-[9px] text-slate-400">
+          © {new Date().getFullYear()} TechBy
         </p>
       </div>
     </>
   );
 
-  // --------------------------------------------------
-  // MAIN UI
-  // --------------------------------------------------
-
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f5f7fb] text-slate-800 font-sans">
-
+    <div className="flex h-dvh w-full overflow-hidden bg-[#f5f7fb] font-sans text-slate-800">
       {/* MOBILE OVERLAY */}
-      <div
-        className={`fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] lg:hidden transition-all duration-300 ${
-          sidebarOpen
-            ? "opacity-100 visible"
-            : "opacity-0 invisible"
-        }`}
-        onClick={() => setSidebarOpen(false)}
-      />
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
 
       {/* SIDEBAR */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col bg-[#101b2d] text-white shadow-2xl transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none ${
-          sidebarOpen
-            ? "translate-x-0"
-            : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:relative lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <SidebarContent />
       </aside>
 
-      {/* MAIN SECTION */}
+      {/* MAIN AREA */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-
-        {/* TOP HEADER */}
-        <header className="h-[76px] shrink-0 bg-white border-b border-slate-200/80 flex items-center justify-between px-4 sm:px-6 lg:px-9">
-
-          {/* LEFT */}
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-
+        {/* HEADER */}
+        <header className="flex h-[66px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 lg:hidden"
               aria-label="Open navigation"
             >
-              <Menu size={20} />
+              <Menu size={19} />
             </button>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-[16px] sm:text-[19px] font-bold text-slate-900 tracking-tight truncate">
+                <h1 className="truncate text-[15px] font-bold text-slate-900 sm:text-[17px]">
                   {activeMenu}
                 </h1>
-
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 text-[9px] font-bold uppercase tracking-wide">
+                <span className="hidden items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[9px] font-bold uppercase text-emerald-700 sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   Workspace
                 </span>
               </div>
 
-              <p className="hidden sm:block text-[11px] text-slate-500 mt-1 truncate">
+              <p className="hidden truncate text-[10px] text-slate-500 sm:block">
                 {pageDescription}
               </p>
             </div>
           </div>
 
-          {/* RIGHT */}
-          <div className="flex items-center gap-3 sm:gap-5">
-
-            {/* SECURITY STATUS */}
-            <div className="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-100">
-              <ShieldCheck
-                size={16}
-                className="text-emerald-600"
-              />
-
-              <span className="text-[11px] font-semibold text-slate-600">
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 md:flex">
+              <ShieldCheck size={15} className="text-emerald-600" />
+              <span className="text-[10px] font-semibold text-slate-600">
                 Secure Workspace
               </span>
             </div>
 
-            {/* PROFILE */}
             <button
               onClick={() => navigate("/recruiter/settings")}
-              className="flex items-center gap-3 text-left group"
+              className="flex items-center gap-2.5 text-left"
             >
               {profile.avatar ? (
                 <img
                   src={profile.avatar}
                   alt="Profile"
-                  className="w-10 h-10 rounded-xl object-cover border border-slate-200"
                   referrerPolicy="no-referrer"
+                  className="h-9 w-9 rounded-lg border border-slate-200 object-cover"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center font-bold text-sm">
-                  {initials || "R"}
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-100 bg-emerald-50 text-xs font-bold text-emerald-700">
+                  {initials}
                 </div>
               )}
 
-              <div className="hidden sm:block text-left">
-                <p className="text-[12px] font-bold text-slate-800 max-w-[150px] truncate group-hover:text-emerald-700 transition">
+              <div className="hidden sm:block">
+                <p className="max-w-[140px] truncate text-[11px] font-bold text-slate-800">
                   {profileLoading ? "Loading..." : profile.name}
                 </p>
-
-                <p className="text-[10px] text-slate-500 mt-0.5">
-                  {profile.role}
-                </p>
+                <p className="text-[9px] text-slate-500">{profile.role}</p>
               </div>
 
-              <ChevronRight
-                size={15}
-                className="hidden sm:block text-slate-400"
-              />
+              <ChevronRight size={14} className="hidden text-slate-400 sm:block" />
             </button>
-
           </div>
         </header>
 
         {/* PAGE CONTENT */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden">
-
-          <div className="min-h-[calc(100%-65px)] w-full max-w-[1800px] mx-auto p-4 sm:p-6 lg:p-8">
-
+        <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <div className="mx-auto min-h-full w-full max-w-[1800px] p-3 sm:p-5 lg:p-6">
             <Outlet />
-
           </div>
 
-          {/* FOOTER */}
-          <footer className="min-h-[65px] border-t border-slate-200/80 bg-white px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 py-4">
-
-            <p className="text-[10px] sm:text-[11px] text-slate-400">
+          <footer className="flex min-h-[45px] flex-col items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 py-3 sm:flex-row">
+            <p className="text-[9px] text-slate-400">
               © {new Date().getFullYear()} TechBy Consultancy Services. All rights reserved.
             </p>
 
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
-              <ShieldCheck
-                size={13}
-                className="text-emerald-600"
-              />
+            <div className="flex items-center gap-1.5 text-[9px] text-slate-400">
+              <ShieldCheck size={12} className="text-emerald-600" />
               Secure Recruitment Workspace
             </div>
-
           </footer>
-
         </main>
       </div>
 
-      {/* --------------------------------------------------
-          LOGOUT CONFIRMATION MODAL
-      -------------------------------------------------- */}
-
+      {/* LOGOUT MODAL */}
       {showLogoutModal && (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget && !logoutLoading) {
               setShowLogoutModal(false);
@@ -610,46 +460,35 @@ const RecruiterDashboard = () => {
             }
           }}
         >
-          <div className="w-full max-w-[410px] bg-white rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-
-            {/* MODAL CONTENT */}
-            <div className="p-6 sm:p-7">
-
-              <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mb-5">
-                <LogOut size={23} />
+          <div className="w-full max-w-[380px] overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="p-6">
+              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 text-red-500">
+                <LogOut size={21} />
               </div>
 
-              <h2 className="text-[19px] font-bold text-slate-900">
+              <h2 className="text-[17px] font-bold text-slate-900">
                 Sign out of your account?
               </h2>
 
-              <p className="text-[13px] leading-6 text-slate-500 mt-2">
-                You are about to sign out of your TechBy recruiter workspace. You will need to log in again to access your dashboard.
+              <p className="mt-2 text-[12px] leading-5 text-slate-500">
+                You will need to log in again to access your TechBy recruiter workspace.
               </p>
 
               {logoutError && (
-                <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-100 flex gap-2 items-start">
-                  <AlertCircle
-                    size={16}
-                    className="text-red-500 shrink-0 mt-0.5"
-                  />
-
-                  <p className="text-xs text-red-600">
-                    {logoutError}
-                  </p>
+                <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-100 bg-red-50 p-3">
+                  <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-500" />
+                  <p className="text-[11px] text-red-600">{logoutError}</p>
                 </div>
               )}
 
-              {/* ACTIONS */}
-              <div className="flex items-center gap-3 mt-7">
-
+              <div className="mt-6 flex gap-3">
                 <button
                   onClick={() => {
                     setShowLogoutModal(false);
                     setLogoutError("");
                   }}
                   disabled={logoutLoading}
-                  className="flex-1 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 text-[12px] font-bold hover:bg-slate-50 transition disabled:opacity-50"
+                  className="flex-1 rounded-xl border border-slate-200 py-2.5 text-[11px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -657,43 +496,30 @@ const RecruiterDashboard = () => {
                 <button
                   onClick={handleLogout}
                   disabled={logoutLoading}
-                  className="flex-1 py-3 rounded-xl bg-red-500 hover:bg-red-600 text-white text-[12px] font-bold flex items-center justify-center gap-2 transition shadow-lg shadow-red-500/20 disabled:opacity-60"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-500 py-2.5 text-[11px] font-bold text-white hover:bg-red-600 disabled:opacity-60"
                 >
                   {logoutLoading ? (
                     <>
-                      <LoaderCircle
-                        size={15}
-                        className="animate-spin"
-                      />
+                      <LoaderCircle size={14} className="animate-spin" />
                       Signing out...
                     </>
                   ) : (
                     <>
-                      <LogOut size={15} />
+                      <LogOut size={14} />
                       Sign out
                     </>
                   )}
                 </button>
-
               </div>
             </div>
 
-            {/* MODAL FOOTER */}
-            <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-center gap-2">
-              <ShieldCheck
-                size={13}
-                className="text-emerald-600"
-              />
-
-              <span className="text-[10px] text-slate-500">
-                Your account security is important to us.
-              </span>
+            <div className="flex items-center justify-center gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 text-[9px] text-slate-500">
+              <ShieldCheck size={12} className="text-emerald-600" />
+              Your account security is important to us.
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 };
