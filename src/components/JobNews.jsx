@@ -1618,9 +1618,7 @@ export default function JobNews() {
 
           {/* TOP AD */}
 
-          <div className="mb-10 flex justify-center overflow-hidden">
-            <Ads type="728x90" />
-          </div>
+  
 
           {/* ERROR */}
 
@@ -1770,12 +1768,7 @@ export default function JobNews() {
 
                           {/* AD AFTER EVERY 4 ARTICLES */}
 
-                          {(index + 1) % 4 ===
-                            0 && (
-                            <div className="col-span-full flex justify-center py-2 overflow-hidden">
-                              <Ads type="728x90" />
-                            </div>
-                          )}
+                      
 
                         </React.Fragment>
                       )
@@ -1859,15 +1852,7 @@ export default function JobNews() {
 
               {/* MOBILE AD */}
 
-              <div className="mt-6 flex justify-center lg:hidden overflow-hidden">
-                <Ads type="320x50" />
-              </div>
-
-              {/* DESKTOP AD */}
-
-              <div className="mt-6 hidden justify-center lg:flex overflow-hidden">
-                <Ads type="300x250" />
-              </div>
+           
 
               {/* PRIVATE JOB CTA */}
 
@@ -1940,9 +1925,7 @@ export default function JobNews() {
               BOTTOM AD
           ================================================= */}
 
-          <div className="mt-12 flex justify-center overflow-hidden">
-            <Ads type="728x90" />
-          </div>
+          
 
         </main>
 

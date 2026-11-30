@@ -913,11 +913,6 @@ const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURICom
             TOP AD
         ================================================= */}
 
-        <div className="relative mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
-          <div className="flex w-full items-center justify-center overflow-hidden rounded-xl">
-            <Ads type="728x90" />
-          </div>
-        </div>
 
         {/* =================================================
             ARTICLE HEADER
@@ -1300,17 +1295,7 @@ const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURICom
                     SIDEBAR AD
                 ================================================= */}
 
-                <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    Advertisement
-                  </p>
-
-                  <div className="flex h-[50px] w-[320px] max-w-full items-center justify-center overflow-hidden">
-                    <Ads type="320x50" />
-                  </div>
-
-                </div>
+            
 
               </div>
 

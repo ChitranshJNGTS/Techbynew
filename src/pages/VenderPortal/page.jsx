@@ -25,11 +25,12 @@ import {
   LoaderCircle,
   Eye,
   AlertCircle,
+  FileText,
 } from "lucide-react";
 
 import Footer from "../../components/Footer";
 import logo from "../../assets/logo.png";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import MobileBottomBar from "../../components/MobileBottomBar";
 // ==========================================
@@ -69,8 +70,7 @@ const getArray = (data, key) => {
   return [];
 };
 
-const getStatus = (item) =>
-  item?.status || item?.currentStatus || "Submitted";
+const getStatus = (item) => item?.status || item?.currentStatus || "Submitted";
 
 const getCandidateName = (item) =>
   item?.candidateName ||
@@ -93,43 +93,46 @@ const getClient = (item) =>
   item?.job?.client ||
   "Client not specified";
 
-const getSubmissionId = (item) =>
-  item?._id || item?.id || item?.submissionId;
+const getSubmissionId = (item) => item?._id || item?.id || item?.submissionId;
 
+const mapHistory = (history = []) => {
+  if (!Array.isArray(history)) return [];
 
-const mapHistory = (history = []) =>
-  (Array.isArray(history) ? history : []).map((item) => ({
+  return history.map((item) => ({
+    id: item._id || item.id,
     status: item.status || "Updated",
     previousStatus: item.previousStatus || "",
     date: formatDate(
-      item.date || item.changedAt || item.createdAt || item.updatedAt
+      item.changedAt || item.date || item.createdAt || item.updatedAt,
     ),
-    note:
-      item.note ||
-      item.vendorNote ||
-      "Status updated. No additional information shared.",
+    note: item.note || "No note available.",
   }));
+};
 
+const mapSubmission = (item) => {
+  const history = mapHistory(item.statusHistory || item.history || []);
 
-const mapSubmission = (item) => ({
-  id: getSubmissionId(item),
-  candidate: getCandidateName(item),
-  position: getPosition(item),
-  client: getClient(item),
-  submitted: formatDate(
-    item.submittedAt || item.submittedDate || item.createdAt
-  ),
-  updated: formatDate(
-    item.updatedAt || item.lastUpdated || item.createdAt
-  ),
-  status: getStatus(item),
-  feedback:
-    item.publicFeedback ||
-    item.vendorFeedback ||
-    item.feedback ||
-    "No feedback has been shared yet.",
-  history: mapHistory(item.statusHistory || item.history || []),
-});
+  const latestHistory = history.length ? history[history.length - 1] : null;
+
+  return {
+    id: getSubmissionId(item),
+    candidate: getCandidateName(item),
+    position: getPosition(item),
+    client: getClient(item),
+
+    submitted: formatDate(
+      item.submittedAt || item.submittedDate || item.createdAt,
+    ),
+
+    updated: formatDate(item.updatedAt || item.lastUpdated || item.createdAt),
+
+    status: getStatus(item),
+
+    // Latest recruiter status note
+    feedback: latestHistory?.note || "No note available.",
+    history,
+  };
+};
 
 const mapJob = (job) => ({
   id: job._id || job.id || job.jobId,
@@ -230,18 +233,19 @@ function AdSlot({ type = "banner", className = "" }) {
       </div>
 
       <div className="flex w-full justify-center">
-        <div className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white ${config.wrapper}`}>
+        <div
+          className={`relative flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white ${config.wrapper}`}
+        >
           <Ads type={config.adType} />
         </div>
       </div>
 
-      <p className="mt-1.5 text-center text-[9px] text-slate-400">
+      {/* <p className="mt-1.5 text-center text-[9px] text-slate-400">
         {config.label}
-      </p>
+      </p> */}
     </div>
   );
 }
-
 
 // ==========================================
 // SECTION HEADING
@@ -261,15 +265,11 @@ function SectionHeading({ eyebrow, title, description }) {
       </h3>
 
       {description && (
-        <p className="mt-2 text-sm leading-6 text-slate-500">
-          {description}
-        </p>
+        <p className="mt-2 text-sm leading-6 text-slate-500">{description}</p>
       )}
     </div>
   );
 }
-
-
 
 // ==========================================
 // MAIN COMPONENT
@@ -288,7 +288,7 @@ export default function VendorTracker() {
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-const navigate = useNavigate();
+  const navigate = useNavigate();
   // ==========================================
   // SEARCH API
   // ==========================================
@@ -332,7 +332,7 @@ const navigate = useNavigate();
         throw new Error(
           data.message ||
             data.error ||
-            "Unable to retrieve your submission records."
+            "Unable to retrieve your submission records.",
         );
       }
 
@@ -346,18 +346,16 @@ const navigate = useNavigate();
             (job) =>
               job.vendorVisible !== false &&
               ["active", "open"].includes(
-                String(job.status || "Active").toLowerCase()
-              )
+                String(job.status || "Active").toLowerCase(),
+              ),
           )
-          .map(mapJob)
+          .map(mapJob),
       );
 
       setSearched(true);
     } catch (err) {
       console.error("Vendor tracker search error:", err);
-      setError(
-        err.message || "Something went wrong. Please try again."
-      );
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -485,57 +483,96 @@ const navigate = useNavigate();
           </div>
         )}
       </header> */}
-<Navbar/>
+      <Navbar />
       {/* RECRUITER PROMOTIONAL BANNER */}
 
-  
+ 
 
-<section className="relative mt-18 overflow-hidden bg-slate-950">
-  <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-emerald-500/10 blur-3xl" />
-  <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-blue-500/10 blur-3xl" />
+<section className="relative mt-14 overflow-hidden bg-[#022c22] px-4 py-12 sm:px-6 lg:py-14">
+  <div className="mx-auto grid max-w-7xl px-10 items-center gap-10 md:grid-cols-2">
 
-  <div className="relative mx-auto max-w-7xl px-4 py-9 sm:px-6 lg:px-8">
-    <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-      <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2">
-        <span className="text-emerald-400">💚</span>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-          Free Platform. Open Opportunities.
-        </span>
-      </div>
+    {/* LEFT SIDE */}
+    <div>
+      <span className="inline-flex rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+        Free Platform. Open Opportunities.
+      </span>
 
-      <h2 className="text-2xl font-extrabold leading-tight text-white sm:text-3xl">
-        Keeping TechBy
-        <span className="text-emerald-400"> Free for Everyone.</span>
+      <h2 className="mt-5 text-3xl font-extrabold leading-tight text-white sm:text-4xl">
+        TechBy is Free for
+        <span className="text-emerald-400"> Everyone.</span>
       </h2>
 
-      <p className="mx-auto mt-3 max-w-3xl text-sm leading-7 text-slate-300 sm:text-base">
-        TechBy is a free platform built to connect job seekers with
-        opportunities without charging candidates. To maintain our
-        website, improve our services, and keep access free, we display
-        advertisements. Your support helps us continue our mission.
+      <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+        TechBy makes connecting talent with opportunities simple and accessible.
+        Job seekers and vendors can use our platform for free, with no registration
+        charges, candidate fees, or hidden costs. Recruiters only need an account
+        to access candidate submissions.
       </p>
 
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-        {[
-          "Free Job Access",
-          "No Candidate Registration Fee",
-          "Supported by Advertisements",
-        ].map((item) => (
-          <div
-            key={item}
-            className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-xs font-medium text-slate-200 sm:text-sm"
-          >
-            <CheckCircle2 size={15} className="text-emerald-400" />
-            {item}
-          </div>
-        ))}
+      <div className="mt-6 grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+          <Users className="mb-2 text-emerald-400" size={22} />
+          <h4 className="text-sm font-bold text-white">Job Seekers</h4>
+          <p className="mt-1 text-xs leading-5 text-slate-400">
+            Explore job opportunities without fees.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+          <BriefcaseBusiness className="mb-2 text-emerald-400" size={22} />
+          <h4 className="text-sm font-bold text-white">Vendors</h4>
+          <p className="mt-1 text-xs leading-5 text-slate-400">
+            Use TechBy and track submissions for free.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {/* RIGHT SIDE */}
+    <div className="relative rounded-3xl border border-emerald-400/20 bg-gradient-to-br from-emerald-950/80 to-slate-900 p-6 shadow-xl sm:p-8">
+      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-400/10 text-emerald-400">
+        <ShieldCheck size={26} />
       </div>
 
-      <p className="mt-6 text-xs leading-6 text-slate-400">
-        Thank you for supporting TechBy. Every visit helps us keep
-        opportunities accessible to everyone.
+      <h3 className="text-2xl font-bold leading-snug text-white">
+        Registered Recruiter Submissions
+      </h3>
+
+      <p className="mt-3 text-sm leading-7 text-slate-300">
+        We display candidate profiles submitted through registered TechBy
+        recruiter accounts, helping maintain a more transparent recruitment
+        process.
       </p>
+
+      <div className="mt-6 space-y-4">
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-400" size={19} />
+          <div>
+            <h4 className="text-sm font-semibold text-white">Registered Recruiters</h4>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              Recruiters create an account and log in to access submissions.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-400" size={19} />
+          <div>
+            <h4 className="text-sm font-semibold text-white">Account-Based Submissions</h4>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              Only profiles submitted by registered recruiters are displayed.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-4">
+        <p className="text-sm font-medium leading-6 text-emerald-200">
+          Building a transparent and accessible recruitment ecosystem for everyone.
+        </p>
+      </div>
     </div>
+
   </div>
 </section>
 
@@ -544,9 +581,6 @@ const navigate = useNavigate();
       {/* MAIN CONTENT */}
 
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-10 rounded-2xl border border-slate-200/70 bg-white/70 p-3 sm:p-4">
-          <AdSlot type="banner" />
-        </div>
 
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
           {/* LEFT CONTENT */}
@@ -663,7 +697,6 @@ const navigate = useNavigate();
             </section>
 
             {/* SEARCH RESULTS */}
-            
 
             {searched && results !== null && (
               <section className="mt-9">
@@ -792,142 +825,147 @@ const navigate = useNavigate();
                   </div>
                 )}
 
-                {results.length > 0 && (
+                {/* {results.length > 0 && (
                   <div className="mt-8 rounded-2xl border border-slate-200/70 bg-white/70 p-3 sm:p-4">
                     <AdSlot type="banner" />
                   </div>
-                )}
+                )} */}
               </section>
             )}
 
             {/* ACTIVE HIRING */}
 
-{/* TECHBY US IT RECRUITMENT PROMOTION */}
+            {/* TECHBY US IT RECRUITMENT PROMOTION */}
 
+            {!searched && (
+              <section className="relative overflow-hidden bg-white px-4 py-7 sm:px-6 lg:px-8">
+                <div className="absolute -left-20 top-0 h-52 w-52 rounded-full bg-emerald-100/70 blur-3xl" />
+                <div className="absolute -right-20 bottom-0 h-52 w-52 rounded-full bg-blue-100/60 blur-3xl" />
 
-{!searched && (
-  <section className="relative overflow-hidden bg-white px-4 py-7 sm:px-6 lg:px-8">
-    <div className="absolute -left-20 top-0 h-52 w-52 rounded-full bg-emerald-100/70 blur-3xl" />
-    <div className="absolute -right-20 bottom-0 h-52 w-52 rounded-full bg-blue-100/60 blur-3xl" />
+                <div className="relative mx-auto max-w-7xl">
+                  <div className="overflow-hidden rounded-2xl bg-slate-950 shadow-lg">
+                    <div className="relative px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                      <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
 
-    <div className="relative mx-auto max-w-7xl">
-      <div className="overflow-hidden rounded-2xl bg-slate-950 shadow-lg">
-        <div className="relative px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
-          <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
+                      <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_300px]">
+                        <div className="max-w-3xl">
+                          <h2 className="mt-4 text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-4xl">
+                            Track Your Candidate
+                            <span className="block text-emerald-400">
+                              Submission Status.
+                            </span>
+                          </h2>
 
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_300px]">
-            <div className="max-w-3xl">
+                          <p className="mt-3 max-w-2xl text-xs leading-6 text-slate-300 sm:text-sm">
+                            Search using your registered vendor email and TechBy
+                            recruiter name to check your candidate submissions.
+                            Get transparent updates on where your candidates
+                            stand in the hiring process.
+                          </p>
 
-              <h2 className="mt-4 text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-4xl">
-                Track Your Candidate
-                <span className="block text-emerald-400">
-                  Submission Status.
-                </span>
-              </h2>
+                          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                            {[
+                              {
+                                icon: Search,
+                                title: "Search Submissions",
+                                description:
+                                  "Find your submitted candidate profiles.",
+                              },
+                              {
+                                icon: BriefcaseBusiness,
+                                title: "Check Job Details",
+                                description:
+                                  "View the job title and client information.",
+                              },
+                              {
+                                icon: Activity,
+                                title: "Track Live Status",
+                                description:
+                                  "See whether a profile is under review, submitted to client, or selected.",
+                              },
+                              {
+                                icon: Clock,
+                                title: "View Latest Updates",
+                                description:
+                                  "Check the last updated date and status history.",
+                              },
+                            ].map((item) => (
+                              <div
+                                key={item.title}
+                                className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.05] p-3"
+                              >
+                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                                  <item.icon size={17} />
+                                </div>
+                                <div>
+                                  <h3 className="text-xs font-bold text-white">
+                                    {item.title}
+                                  </h3>
+                                  <p className="mt-1 text-[11px] leading-5 text-slate-400">
+                                    {item.description}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
 
-              <p className="mt-3 max-w-2xl text-xs leading-6 text-slate-300 sm:text-sm">
-                Search using your registered vendor email and TechBy recruiter
-                name to check your candidate submissions. Get transparent
-                updates on where your candidates stand in the hiring process.
-              </p>
+                        <div className="relative rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-sm">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-sm font-extrabold text-white">
+                              What You'll See
+                            </h3>
+                            <CheckCircle2
+                              size={18}
+                              className="text-emerald-400"
+                            />
+                          </div>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                {[
-                  {
-                    icon: Search,
-                    title: "Search Submissions",
-                    description: "Find your submitted candidate profiles.",
-                  },
-                  {
-                    icon: BriefcaseBusiness,
-                    title: "Check Job Details",
-                    description: "View the job title and client information.",
-                  },
-                  {
-                    icon: Activity,
-                    title: "Track Live Status",
-                    description: "See whether a profile is under review, submitted to client, or selected.",
-                  },
-                  {
-                    icon: Clock,
-                    title: "View Latest Updates",
-                    description: "Check the last updated date and status history.",
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.05] p-3"
-                  >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
-                      <item.icon size={17} />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold text-white">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-[11px] leading-5 text-slate-400">
-                        {item.description}
-                      </p>
+                          <div className="mt-5 space-y-4">
+                            {[
+                              ["Candidate Name", "Submitted profile"],
+                              ["Job Position", "Target opportunity"],
+                              ["Client Name", "Hiring company"],
+                              ["Submission Status", "Current progress"],
+                              ["Last Updated", "Latest status update"],
+                            ].map(([label, value]) => (
+                              <div
+                                key={label}
+                                className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 last:border-0 last:pb-0"
+                              >
+                                <span className="text-xs text-slate-400">
+                                  {label}
+                                </span>
+                                <span className="text-right text-xs font-semibold text-slate-200">
+                                  {value}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="mt-5 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3">
+                            <p className="text-xs font-bold text-emerald-300">
+                              <ShieldCheck size={14} className="mr-1 inline" />
+                              Private & Secure Tracking
+                            </p>
+                            <p className="mt-1 text-[11px] leading-5 text-slate-400">
+                              Only submissions linked to your vendor email and
+                              recruiter will be displayed.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="relative mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+                        <p className="text-xs font-medium text-slate-400">
+                          Enter your registered details above to get started.
+                        </p>
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-white">
-                  What You'll See
-                </h3>
-                <CheckCircle2 size={18} className="text-emerald-400" />
-              </div>
-
-              <div className="mt-5 space-y-4">
-                {[
-                  ["Candidate Name", "Submitted profile"],
-                  ["Job Position", "Target opportunity"],
-                  ["Client Name", "Hiring company"],
-                  ["Submission Status", "Current progress"],
-                  ["Last Updated", "Latest status update"],
-                ].map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 last:border-0 last:pb-0"
-                  >
-                    <span className="text-xs text-slate-400">{label}</span>
-                    <span className="text-right text-xs font-semibold text-slate-200">
-                      {value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-5 rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-3">
-                <p className="text-xs font-bold text-emerald-300">
-                  <ShieldCheck size={14} className="mr-1 inline" />
-                  Private & Secure Tracking
-                </p>
-                <p className="mt-1 text-[11px] leading-5 text-slate-400">
-                  Only submissions linked to your vendor email and recruiter
-                  will be displayed.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-            <p className="text-xs font-medium text-slate-400">
-              Enter your registered details above to get started.
-            </p>
-
-        
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-)}
-
+                </div>
+              </section>
+            )}
 
             {searched && (
               <section className="mt-10">
@@ -956,10 +994,7 @@ const navigate = useNavigate();
                 {activeJobs.length === 0 ? (
                   <div className="rounded-2xl border border-slate-200 bg-white px-5 py-10 text-center shadow-sm">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100">
-                      <BriefcaseBusiness
-                        size={25}
-                        className="text-slate-400"
-                      />
+                      <BriefcaseBusiness size={25} className="text-slate-400" />
                     </div>
 
                     <h4 className="mt-4 font-bold text-slate-900">
@@ -974,175 +1009,193 @@ const navigate = useNavigate();
                 ) : (
                   <div className="grid gap-4">
                     {activeJobs.map((job) => (
-                    
-<article
-  key={job.id}
-  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
->
-  {/* TOP ACCENT */}
-  <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-blue-500" />
+                      <article
+                        key={job.id}
+                        className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-xl"
+                      >
+                        {/* TOP ACCENT */}
+                        <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-blue-500" />
 
-  <div className="p-5 sm:p-6">
+                        <div className="p-5 sm:p-6">
+                          {/* HEADER */}
+                          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0 flex-1">
+                              <div className="mb-3 flex flex-wrap items-center gap-2">
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-100">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                  Actively Hiring
+                                </span>
 
-    {/* HEADER */}
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">
+                                  JOB ID:{" "}
+                                  {String(job.id).slice(-8).toUpperCase()}
+                                </span>
+                              </div>
 
-      <div className="min-w-0 flex-1">
-        <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-100">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Actively Hiring
-          </span>
+                              <h4 className="text-lg font-extrabold leading-snug text-slate-900 transition group-hover:text-emerald-700 sm:text-xl">
+                                {job.title}
+                              </h4>
 
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">
-            JOB ID: {String(job.id).slice(-8).toUpperCase()}
-          </span>
-        </div>
+                              <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-600">
+                                <Building2
+                                  size={16}
+                                  className="shrink-0 text-slate-400"
+                                />
+                                {job.client}
+                              </p>
+                            </div>
 
-        <h4 className="text-lg font-extrabold leading-snug text-slate-900 transition group-hover:text-emerald-700 sm:text-xl">
-          {job.title}
-        </h4>
+                            {/* RATE PANEL */}
+                            <div className="flex shrink-0 items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 sm:min-w-[145px] sm:justify-center">
+                              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-sm">
+                                <BriefcaseBusiness size={17} />
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700/70">
+                                  Pay Rate
+                                </p>
+                                <p className="mt-0.5 text-base font-extrabold text-emerald-800">
+                                  {job.rate}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
 
-        <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-600">
-          <Building2 size={16} className="shrink-0 text-slate-400" />
-          {job.client}
-        </p>
-      </div>
+                          {/* JOB DESCRIPTION */}
+                          {job.description && (
+                            <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+                              <div className="mb-2 flex items-center gap-2">
+                                <FileSearch
+                                  size={15}
+                                  className="text-emerald-600"
+                                />
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                  Job Overview
+                                </span>
+                              </div>
 
-      {/* RATE PANEL */}
-      <div className="flex shrink-0 items-center gap-3 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-3 sm:min-w-[145px] sm:justify-center">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-emerald-600 shadow-sm">
-          <BriefcaseBusiness size={17} />
-        </div>
-        <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700/70">
-            Pay Rate
-          </p>
-          <p className="mt-0.5 text-base font-extrabold text-emerald-800">
-            {job.rate}
-          </p>
-        </div>
-      </div>
-    </div>
+                              <p className="line-clamp-2 text-sm leading-6 text-slate-600">
+                                {job.description}
+                              </p>
+                            </div>
+                          )}
 
-    {/* JOB DESCRIPTION */}
-    {job.description && (
-      <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-        <div className="mb-2 flex items-center gap-2">
-          <FileSearch size={15} className="text-emerald-600" />
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-            Job Overview
-          </span>
-        </div>
+                          {/* REQUIRED SKILLS */}
+                          {job.skills.length > 0 && (
+                            <div className="mt-5">
+                              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                Required Skills
+                              </p>
 
-        <p className="line-clamp-2 text-sm leading-6 text-slate-600">
-          {job.description}
-        </p>
-      </div>
-    )}
+                              <div className="flex flex-wrap gap-2">
+                                {job.skills.slice(0, 8).map((skill, index) => (
+                                  <span
+                                    key={`${skill}-${index}`}
+                                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                                  >
+                                    {skill}
+                                  </span>
+                                ))}
 
-    {/* REQUIRED SKILLS */}
-    {job.skills.length > 0 && (
-      <div className="mt-5">
-        <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Required Skills
-        </p>
+                                {job.skills.length > 8 && (
+                                  <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-500">
+                                    +{job.skills.length - 8} more
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )}
 
-        <div className="flex flex-wrap gap-2">
-          {job.skills.slice(0, 8).map((skill, index) => (
-            <span
-              key={`${skill}-${index}`}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
-            >
-              {skill}
-            </span>
-          ))}
+                          {/* JOB INFORMATION */}
+                          <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-100 bg-white p-4 sm:grid-cols-4">
+                            <div className="flex items-start gap-2.5">
+                              <MapPin
+                                size={16}
+                                className="mt-0.5 shrink-0 text-emerald-600"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                  Location
+                                </p>
+                                <p className="mt-1 break-words text-xs font-bold text-slate-700">
+                                  {job.location}
+                                </p>
+                              </div>
+                            </div>
 
-          {job.skills.length > 8 && (
-            <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-500">
-              +{job.skills.length - 8} more
-            </span>
-          )}
-        </div>
-      </div>
-    )}
+                            <div className="flex items-start gap-2.5">
+                              <BriefcaseBusiness
+                                size={16}
+                                className="mt-0.5 shrink-0 text-emerald-600"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                  Work Mode
+                                </p>
+                                <p className="mt-1 break-words text-xs font-bold text-slate-700">
+                                  {job.workMode}
+                                </p>
+                              </div>
+                            </div>
 
-    {/* JOB INFORMATION */}
-    <div className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-slate-100 bg-white p-4 sm:grid-cols-4">
-      <div className="flex items-start gap-2.5">
-        <MapPin size={16} className="mt-0.5 shrink-0 text-emerald-600" />
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Location
-          </p>
-          <p className="mt-1 break-words text-xs font-bold text-slate-700">
-            {job.location}
-          </p>
-        </div>
-      </div>
+                            <div className="flex items-start gap-2.5">
+                              <Send
+                                size={16}
+                                className="mt-0.5 shrink-0 text-emerald-600"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                  Employment
+                                </p>
+                                <p className="mt-1 break-words text-xs font-bold text-slate-700">
+                                  {job.employment}
+                                </p>
+                              </div>
+                            </div>
 
-      <div className="flex items-start gap-2.5">
-        <BriefcaseBusiness size={16} className="mt-0.5 shrink-0 text-emerald-600" />
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Work Mode
-          </p>
-          <p className="mt-1 break-words text-xs font-bold text-slate-700">
-            {job.workMode}
-          </p>
-        </div>
-      </div>
+                            <div className="flex items-start gap-2.5">
+                              <CalendarCheck
+                                size={16}
+                                className="mt-0.5 shrink-0 text-emerald-600"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                  Posted On
+                                </p>
+                                <p className="mt-1 text-xs font-bold text-slate-700">
+                                  {job.posted}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
 
-      <div className="flex items-start gap-2.5">
-        <Send size={16} className="mt-0.5 shrink-0 text-emerald-600" />
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Employment
-          </p>
-          <p className="mt-1 break-words text-xs font-bold text-slate-700">
-            {job.employment}
-          </p>
-        </div>
-      </div>
+                          {/* FOOTER ACTION */}
+                          <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-2 text-xs text-slate-500">
+                              <ShieldCheck
+                                size={16}
+                                className="shrink-0 text-emerald-600"
+                              />
+                              Contact the recruiter to share a suitable profile.
+                            </div>
 
-      <div className="flex items-start gap-2.5">
-        <CalendarCheck size={16} className="mt-0.5 shrink-0 text-emerald-600" />
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-            Posted On
-          </p>
-          <p className="mt-1 text-xs font-bold text-slate-700">
-            {job.posted}
-          </p>
-        </div>
-      </div>
-    </div>
-
-    {/* FOOTER ACTION */}
-    <div className="mt-5 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-2 text-xs text-slate-500">
-        <ShieldCheck size={16} className="shrink-0 text-emerald-600" />
-        Contact the recruiter to share a suitable profile.
-      </div>
-
-      <button
-        onClick={() =>
-          navigate(`/vendor-tracker/job/${job.id}`, {
-            state: { job },
-          })
-        }
-        className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md"
-      >
-        View Full Details
-        <ArrowRight
-          size={16}
-          className="transition-transform group-hover:translate-x-1"
-        />
-      </button>
-    </div>
-  </div>
-</article>
-
+                            <button
+                              onClick={() =>
+                                navigate(`/vendor-tracker/job/${job.id}`, {
+                                  state: { job },
+                                })
+                              }
+                              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md"
+                            >
+                              View Full Details
+                              <ArrowRight
+                                size={16}
+                                className="transition-transform group-hover:translate-x-1"
+                              />
+                            </button>
+                          </div>
+                        </div>
+                      </article>
                     ))}
                   </div>
                 )}
@@ -1153,9 +1206,7 @@ const navigate = useNavigate();
           {/* RIGHT SIDEBAR */}
 
           <aside className="space-y-6 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-slate-200/70 bg-white p-3 shadow-sm">
-              <AdSlot type="square" />
-            </div>
+         
 
             {/* HOW IT WORKS */}
 
@@ -1201,7 +1252,7 @@ const navigate = useNavigate();
                 ))}
               </div>
             </div>
-
+         
             {/* PARTNER CARD */}
 
             <div className="relative overflow-hidden rounded-2xl bg-slate-950 p-6 text-white">
@@ -1212,9 +1263,7 @@ const navigate = useNavigate();
                   <BriefcaseBusiness size={24} />
                 </div>
 
-                <h3 className="text-lg font-extrabold">
-                  Partner with TechBy
-                </h3>
+                <h3 className="text-lg font-extrabold">Partner with TechBy</h3>
 
                 <p className="mt-3 text-sm leading-6 text-slate-300">
                   Stay connected with our recruitment network and track your
@@ -1235,10 +1284,7 @@ const navigate = useNavigate();
 
             <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5">
               <div className="flex items-start gap-3">
-                <ShieldCheck
-                  size={22}
-                  className="shrink-0 text-emerald-700"
-                />
+                <ShieldCheck size={22} className="shrink-0 text-emerald-700" />
 
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">
@@ -1291,8 +1337,7 @@ const navigate = useNavigate();
               {
                 icon: ShieldCheck,
                 title: "Clear Feedback",
-                description:
-                  "View available feedback and submission history.",
+                description: "View available feedback and submission history.",
               },
             ].map(({ icon: Icon, title, description }) => (
               <div
@@ -1304,9 +1349,7 @@ const navigate = useNavigate();
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-bold text-slate-900">
-                    {title}
-                  </h4>
+                  <h4 className="text-sm font-bold text-slate-900">{title}</h4>
                   <p className="mt-2 text-xs leading-5 text-slate-500">
                     {description}
                   </p>
@@ -1318,195 +1361,298 @@ const navigate = useNavigate();
 
         {/* BOTTOM AD */}
 
-        <div className="mt-10 rounded-2xl border border-slate-200/70 bg-white/70 p-3 sm:p-4">
-          <AdSlot type="leaderboard" />
+       <section className="mx-auto my-8 max-w-6xl px-4">
+      <div className="flex flex-col gap-5 rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-7">
+
+        <div className="flex items-start gap-4">
+          <div className="rounded-xl bg-emerald-50 p-3">
+            <Users className="h-7 w-7 text-emerald-600" />
+          </div>
+
+          <div>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-bold text-slate-900">
+                For Recruiters & HR Professionals
+              </h2>
+
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                Limited Access
+              </span>
+            </div>
+
+            <p className="text-sm font-semibold text-slate-800">
+              Want to join TechBy as a Recruiter?
+            </p>
+
+            <p className="mt-1 max-w-xl text-sm text-slate-500">
+              Recruiter access is currently limited to approved
+              users. Existing approved recruiters can log in,
+              while new recruiters can email us to request access.
+            </p>
+          </div>
         </div>
+
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[180px]">
+          <Link
+            to="/recruiter/login"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+          >
+            <LogIn size={17} />
+            Recruiter Login
+          </Link>
+
+          <a
+            href="mailto:support@techby.in?subject=Recruiter%20Access%20Request"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50"
+          >
+            <Mail size={17} />
+            Request Access
+          </a>
+        </div>
+
+      </div>
+    </section>
       </main>
 
       <Footer />
 
       {/* SUBMISSION DETAILS MODAL */}
 
-      {selected && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-3 backdrop-blur-sm sm:p-5"
-          onClick={closeModal}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="submission-modal-title"
-            className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+      
+{selected && (
+  <div
+    className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-3 backdrop-blur-md sm:p-5"
+    onClick={closeModal}
+  >
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="submission-modal-title"
+      className="max-h-[92vh] w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* HEADER */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 px-6 py-7 sm:px-8">
+        <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
+        <div className="absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-blue-500/10 blur-3xl" />
+
+        <div className="relative flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <div className="mb-3 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">
+                Submission Details
+              </span>
+            </div>
+
+            <h3
+              id="submission-modal-title"
+              className="break-words text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl"
+            >
+              {selected.candidate}
+            </h3>
+
+            <p className="mt-2 text-sm font-medium leading-6 text-slate-300">
+              {selected.position} <span className="mx-1 text-slate-500">·</span>
+              {selected.client}
+            </p>
+          </div>
+
+          <button
+            onClick={closeModal}
+            aria-label="Close details"
+            className="shrink-0 rounded-xl border border-white/15 bg-white/10 p-2.5 text-white transition hover:border-white/30 hover:bg-white/20"
           >
-            <div className="relative overflow-hidden bg-slate-950 p-6 text-white sm:p-7">
-              <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl" />
+            <X size={19} />
+          </button>
+        </div>
 
-              <div className="relative flex items-start justify-between gap-4">
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400">
-                    Submission Details
-                  </span>
+        <div className="relative mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+          <StatusBadge status={selected.status} />
 
-                  <h3
-                    id="submission-modal-title"
-                    className="mt-2 text-2xl font-extrabold"
-                  >
-                    {selected.candidate}
-                  </h3>
+          <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium tracking-wide text-slate-300">
+            ID: {String(selected.id).slice(-8)}
+          </span>
+        </div>
+      </div>
 
-                  <p className="mt-2 text-sm text-slate-300">
-                    {selected.position} · {selected.client}
-                  </p>
-                </div>
+      {/* BODY */}
+      <div className="max-h-[calc(92vh-250px)] space-y-8 overflow-y-auto bg-white px-5 py-7 sm:px-8">
 
-                <button
-                  onClick={closeModal}
-                  aria-label="Close details"
-                  className="rounded-xl border border-white/10 bg-white/10 p-2.5 text-white transition hover:bg-white/20"
-                >
-                  <X size={20} />
-                </button>
-              </div>
+        {/* SUBMISSION INFORMATION */}
+        <section>
+          <div className="mb-4 flex items-center gap-2">
+            <div className="h-5 w-1 rounded-full bg-emerald-500" />
+            <h4 className="text-base font-extrabold tracking-tight text-slate-900">
+              Submission Information
+            </h4>
+          </div>
 
-              <div className="relative mt-5 flex flex-wrap items-center gap-3">
-                <StatusBadge status={selected.status} />
-                <span className="text-xs text-slate-400">
-                  Submission ID: {String(selected.id).slice(-8)}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-emerald-200">
+              <div className="flex items-center gap-2 text-slate-500">
+                <CalendarDays size={17} className="text-emerald-600" />
+                <span className="text-xs font-semibold uppercase tracking-wider">
+                  Submitted On
                 </span>
               </div>
+
+              <p className="mt-3 text-base font-bold text-slate-900">
+                {selected.submitted || "Not available"}
+              </p>
             </div>
 
-            <div className="space-y-7 p-6 sm:p-7">
-              {/* SUBMISSION INFORMATION */}
-
-              <div>
-                <h4 className="mb-4 text-sm font-extrabold text-slate-900">
-                  Submission Information
-                </h4>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <CalendarDays size={15} />
-                      <span className="text-xs font-medium">
-                        Submitted On
-                      </span>
-                    </div>
-
-                    <p className="mt-2 text-sm font-bold text-slate-800">
-                      {selected.submitted}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <Clock size={15} />
-                      <span className="text-xs font-medium">
-                        Last Updated
-                      </span>
-                    </div>
-
-                    <p className="mt-2 text-sm font-bold text-slate-800">
-                      {selected.updated}
-                    </p>
-                  </div>
-                </div>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200">
+              <div className="flex items-center gap-2 text-slate-500">
+                <Clock size={17} className="text-blue-600" />
+                <span className="text-xs font-semibold uppercase tracking-wider">
+                  Last Updated
+                </span>
               </div>
 
-              {/* FEEDBACK */}
-
-              <div>
-                <h4 className="mb-3 text-sm font-extrabold text-slate-900">
-                  Latest Feedback
-                </h4>
-
-                <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2
-                      size={19}
-                      className="mt-0.5 shrink-0 text-emerald-600"
-                    />
-
-                    <p className="text-sm leading-6 text-slate-700">
-                      {selected.feedback}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* TIMELINE */}
-
-              <div>
-                <div className="mb-5 flex items-center justify-between">
-                  <h4 className="text-sm font-extrabold text-slate-900">
-                    Submission Timeline
-                  </h4>
-
-                  <span className="text-xs font-medium text-slate-400">
-                    {selected.history.length} Updates
-                  </span>
-                </div>
-
-                {selected.history.length === 0 ? (
-                  <p className="text-sm text-slate-500">
-                    No status history available.
-                  </p>
-                ) : (
-                  <div className="space-y-0">
-                    {selected.history.map((item, index) => (
-                      <div key={index} className="flex gap-4">
-                        <div className="flex flex-col items-center">
-                          <span
-                            className={`mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                              index === selected.history.length - 1
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            <CircleDot size={15} />
-                          </span>
-
-                          {index !== selected.history.length - 1 && (
-                            <span className="my-1 min-h-10 w-px flex-1 bg-slate-200" />
-                          )}
-                        </div>
-
-                        <div className="flex-1 pb-6">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-sm font-bold text-slate-800">
-                              {item.status}
-                            </p>
-
-                            <p className="text-xs text-slate-400">
-                              {item.date}
-                            </p>
-                          </div>
-
-                          <p className="mt-1 text-xs leading-5 text-slate-500">
-                            {item.note}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="border-t border-slate-100 p-6 sm:px-7">
-              <button
-                onClick={closeModal}
-                className="w-full rounded-xl bg-slate-950 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-700"
-              >
-                Close Details
-              </button>
+              <p className="mt-3 text-base font-bold text-slate-900">
+                {selected.updated || "Not available"}
+              </p>
             </div>
           </div>
-        </div>
-      )}
-      <MobileBottomBar/>
+        </section>
+
+        {/* LATEST FEEDBACK */}
+        <section>
+          <div className="mb-4 flex items-center gap-2">
+            <div className="h-5 w-1 rounded-full bg-emerald-500" />
+            <h4 className="text-base font-extrabold tracking-tight text-slate-900">
+              Latest Recruiter Feedback
+            </h4>
+          </div>
+
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                <CheckCircle2 size={19} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  Most Recent Update
+                </p>
+
+                <p className="break-words text-sm font-medium leading-7 text-slate-800">
+                  {selected.history?.length > 0
+                    ? selected.history[selected.history.length - 1].note ||
+                      "No additional feedback shared by the recruiter."
+                    : "No additional feedback shared by the recruiter."}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SUBMISSION TIMELINE */}
+        <section>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <div className="h-5 w-1 rounded-full bg-emerald-500" />
+              <h4 className="text-base font-extrabold tracking-tight text-slate-900">
+                Submission Timeline
+              </h4>
+            </div>
+
+            <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">
+              {selected.history?.length || 0} Updates
+            </span>
+          </div>
+
+          {!selected.history?.length ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center">
+              <Clock size={24} className="mx-auto text-slate-400" />
+              <p className="mt-3 text-sm font-semibold text-slate-700">
+                No status history available
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Updates will appear here when the submission status changes.
+              </p>
+            </div>
+          ) : (
+            <div className="relative pl-1">
+              {selected.history.map((item, index) => {
+                const isLatest = index === selected.history.length - 1;
+
+                return (
+                  <div key={index} className="relative flex gap-4">
+                    {/* TIMELINE INDICATOR */}
+                    <div className="flex w-8 shrink-0 flex-col items-center">
+                      <div
+                        className={`z-10 flex h-8 w-8 items-center justify-center rounded-full border-2 ${
+                          isLatest
+                            ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                            : "border-slate-200 bg-white text-slate-400"
+                        }`}
+                      >
+                        <CircleDot size={16} />
+                      </div>
+
+                      {index !== selected.history.length - 1 && (
+                        <div className="my-1 min-h-12 w-0.5 flex-1 bg-slate-200" />
+                      )}
+                    </div>
+
+                    {/* TIMELINE CONTENT */}
+                    <div
+                      className={`mb-5 min-w-0 flex-1 rounded-2xl border p-4 ${
+                        isLatest
+                          ? "border-emerald-200 bg-emerald-50/50"
+                          : "border-slate-200 bg-white"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p
+                          className={`text-sm font-extrabold ${
+                            isLatest
+                              ? "text-emerald-800"
+                              : "text-slate-800"
+                          }`}
+                        >
+                          {item.status}
+                        </p>
+
+                        {isLatest && (
+                          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                            Latest
+                          </span>
+                        )}
+                      </div>
+
+                      <p className="mt-1.5 text-xs font-semibold text-slate-500">
+                        {item.date || "Date not available"}
+                      </p>
+
+                      <p className="mt-3 break-words text-sm leading-6 text-slate-700">
+                        {item.note || "No additional information shared."}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* FOOTER */}
+      <div className="border-t border-slate-200 bg-slate-50 px-5 py-4 sm:px-8">
+        <button
+          onClick={closeModal}
+          className="w-full rounded-xl bg-slate-950 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+        >
+          Close Details
+        </button>
+      </div>
     </div>
-    
+  </div>
+)}
+
+      <MobileBottomBar />
+    </div>
   );
 }

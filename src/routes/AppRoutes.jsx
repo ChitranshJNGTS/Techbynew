@@ -89,7 +89,7 @@
 //   );
 // }
 
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 // Public Pages
 import Home from "../pages/Home";
@@ -114,27 +114,30 @@ import AdminProtectedRoute from "./AdminProtectedRoute";
 // Recruiter
 import RecruiterDashboard from "../pages/RecruiterDashboard/page";
 import RecruiterProtectedRoute from "./RecruiterProtectedRoute";
+
+import RDashboard from "../dashboard/components/RDashboard";
 import JobRequirements from "../dashboard/components/JobRequirements";
 import MySubmissions from "../dashboard/components/MySubmissions";
 import Candidates from "../dashboard/components/Candidates";
 import VendorManagement from "../dashboard/components/VendorManagement";
+import RecruiterSettings from "../dashboard/components/RecruiterSettings";
+import HelpSupport from "../dashboard/components/HelpSupport";
 
 // Vendor Portal
 import VendorPortal from "../pages/VenderPortal/page";
 import VendorJobDetails from "../pages/VenderPortal/VendorTracker";
+import RecruiterAllJobs from "../components/RecruiterAllJobs";
 
 export default function AppRoutes() {
   return (
     <Routes>
 
-      {/* =====================================
-          PUBLIC ROUTES
-      ===================================== */}
+      {/* PUBLIC ROUTES */}
 
       <Route path="/" element={<Home />} />
 
       <Route path="/jobs" element={<AllJobs />} />
-      <Route path="/all-jobs" element={<AllJobs />} />
+      <Route path="/all-jobs" element={<RecruiterAllJobs/>} />
       <Route path="/jobs/:slug" element={<JobDescription />} />
 
       <Route path="/login" element={<Login />} />
@@ -148,9 +151,7 @@ export default function AppRoutes() {
       <Route path="/job-news" element={<JobNews />} />
       <Route path="/job-news/:slug" element={<NewsDetails />} />
 
-      {/* =====================================
-          PUBLIC VENDOR PORTAL
-      ===================================== */}
+      {/* VENDOR PORTAL */}
 
       <Route path="/vendor-tracker" element={<VendorPortal />} />
 
@@ -159,17 +160,12 @@ export default function AppRoutes() {
         element={<VendorJobDetails />}
       />
 
-      {/* =====================================
-          AUTHENTICATION ROUTES
-      ===================================== */}
+      {/* AUTHENTICATION */}
 
       <Route path="/admin/login" element={<AdminLogin />} />
-
       <Route path="/recruiter/login" element={<RecruiterAuth />} />
 
-      {/* =====================================
-          PROTECTED ADMIN ROUTES
-      ===================================== */}
+      {/* ADMIN ROUTES */}
 
       <Route element={<AdminProtectedRoute />}>
         <Route
@@ -178,37 +174,57 @@ export default function AppRoutes() {
         />
       </Route>
 
-      {/* =====================================
-          PROTECTED RECRUITER ROUTES
-      ===================================== */}
+      {/* RECRUITER ROUTES */}
 
       <Route element={<RecruiterProtectedRoute />}>
+        <Route path="/recruiter" element={<RecruiterDashboard />}>
 
-        <Route
-          path="/recruiter"
-          element={<RecruiterDashboard />}
-        />
+          {/* DEFAULT OVERVIEW */}
+          <Route index element={<RDashboard />} />
 
-        <Route
-          path="/recruiter/jobs"
-          element={<JobRequirements />}
-        />
+          {/* OPTIONAL EXPLICIT DASHBOARD URL */}
+          <Route
+            path="dashboard"
+            element={<RDashboard />}
+          />
 
-        <Route
-          path="/recruiter/submissions"
-          element={<MySubmissions />}
-        />
+          <Route
+            path="jobs"
+            element={<JobRequirements />}
+          />
 
-        <Route
-          path="/recruiter/candidates"
-          element={<Candidates />}
-        />
+          <Route
+            path="submissions"
+            element={<MySubmissions />}
+          />
 
-        <Route
-          path="/recruiter/vendors"
-          element={<VendorManagement />}
-        />
+          <Route
+            path="candidates"
+            element={<Candidates />}
+          />
 
+          <Route
+            path="vendors"
+            element={<VendorManagement />}
+          />
+
+          <Route
+            path="settings"
+            element={<RecruiterSettings />}
+          />
+
+          <Route
+            path="help"
+            element={<HelpSupport />}
+          />
+
+          {/* UNKNOWN RECRUITER URL */}
+          <Route
+            path="*"
+            element={<Navigate to="/recruiter" replace />}
+          />
+
+        </Route>
       </Route>
 
     </Routes>

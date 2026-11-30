@@ -756,9 +756,7 @@ export default function JobNewsSection() {
             TOP AD
         ================================================= */}
 
-        <div className="my-6 sm:my-8">
-          <AdSlot />
-        </div>
+
 
         {/* =================================================
             MAIN CONTENT
@@ -800,11 +798,7 @@ export default function JobNewsSection() {
 
                   {/* Ad after every 3 government news articles */}
 
-                  {(index + 1) % 3 === 0 && (
-                    <div className="min-w-0 sm:col-span-2 xl:col-span-3">
-                      <AdSlot />
-                    </div>
-                  )}
+             
 
                 </React.Fragment>
 
@@ -912,13 +906,7 @@ export default function JobNewsSection() {
 
             {/* Sidebar Ad */}
 
-            <div className="flex min-h-[70px] w-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm sm:p-3">
-
-              <div className="w-full overflow-hidden">
-                <Ads type="320x50" />
-              </div>
-
-            </div>
+      
 
           </aside>
 

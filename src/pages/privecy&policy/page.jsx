@@ -1,279 +1,407 @@
+
+import React from "react";
+import {
+  ShieldCheck,
+  LockKeyhole,
+  Database,
+  Cookie,
+  UserCheck,
+  Share2,
+  FileText,
+  Mail,
+  ChevronRight,
+  Globe,
+  RefreshCw,
+} from "lucide-react";
+import { Link } from "react-router-dom";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 
+const sections = [
+  {
+    id: "information",
+    icon: Database,
+    title: "1. Information We Collect",
+    content: (
+      <>
+        <p>
+          When you use TechBy, we may collect information that helps us provide
+          job-related services and improve your experience.
+        </p>
+        <ul>
+          <li>
+            <strong>Personal Information:</strong> Name, email address, phone
+            number, and other details you voluntarily provide.
+          </li>
+          <li>
+            <strong>Job Application Information:</strong> Resume, work
+            experience, education, skills, and employment preferences submitted
+            when applying for opportunities.
+          </li>
+          <li>
+            <strong>Recruiter Information:</strong> Name, business email,
+            company details, and recruitment-related information.
+          </li>
+          <li>
+            <strong>Technical Information:</strong> IP address, browser type,
+            device information, pages visited, and general website usage data.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "usage",
+    icon: UserCheck,
+    title: "2. How We Use Your Information",
+    content: (
+      <>
+        <p>We may use collected information to:</p>
+        <ul>
+          <li>Provide and improve our job listing and recruitment services.</li>
+          <li>Process applications and share candidate details with relevant recruiters or employers when appropriate.</li>
+          <li>Communicate job updates, application-related information, and service announcements.</li>
+          <li>Respond to support requests and user inquiries.</li>
+          <li>Maintain website security and prevent fraudulent activities.</li>
+          <li>Understand website usage and improve platform performance.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "resume",
+    icon: FileText,
+    title: "3. Resumes and Job Applications",
+    content: (
+      <>
+        <p>
+          Candidates may submit resumes and other professional information
+          while applying for jobs listed on TechBy.
+        </p>
+        <p>
+          This information may be shared with the relevant recruiter, employer,
+          or hiring partner for recruitment and evaluation purposes.
+        </p>
+        <p>
+          Please ensure that the information you submit is accurate and that
+          you have permission to share any personal information included in
+          your resume.
+        </p>
+        <p>
+          TechBy does not guarantee employment, interviews, or selection.
+          Final hiring decisions are made by the respective employers or
+          recruiters.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "sharing",
+    icon: Share2,
+    title: "4. Information Sharing and Disclosure",
+    content: (
+      <>
+        <p>
+          We do not sell personal information to third parties. However, we
+          may share relevant information in the following situations:
+        </p>
+        <ul>
+          <li>
+            <strong>Recruiters and Employers:</strong> To facilitate job
+            applications and recruitment activities.
+          </li>
+          <li>
+            <strong>Service Providers:</strong> With trusted providers that
+            help us operate our website, hosting, storage, communication, and
+            other services.
+          </li>
+          <li>
+            <strong>Legal Requirements:</strong> When disclosure is required
+            by applicable law, regulation, or a lawful request.
+          </li>
+          <li>
+            <strong>Security:</strong> To protect TechBy, our users, and the
+            public against fraud, misuse, or security threats.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "cookies",
+    icon: Cookie,
+    title: "5. Cookies and Tracking Technologies",
+    content: (
+      <>
+        <p>
+          TechBy may use cookies and similar technologies to improve website
+          functionality, remember preferences, understand visitor activity,
+          and support analytics or advertising.
+        </p>
+        <p>
+          Third-party services, including analytics and advertising providers,
+          may also use cookies or similar technologies according to their own
+          privacy policies.
+        </p>
+        <p>
+          You can manage or disable cookies through your browser settings.
+          Some website features may not function properly if cookies are
+          disabled.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "security",
+    icon: LockKeyhole,
+    title: "6. Data Security",
+    content: (
+      <>
+        <p>
+          We take reasonable technical and organizational measures to protect
+          information against unauthorized access, alteration, disclosure, or
+          destruction.
+        </p>
+        <p>
+          However, no method of internet transmission or electronic storage is
+          completely secure. Therefore, we cannot guarantee absolute data
+          security.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "retention",
+    icon: Database,
+    title: "7. Data Retention",
+    content: (
+      <p>
+        We retain personal information only for as long as reasonably
+        necessary for the purposes described in this policy, including
+        providing services, maintaining records, resolving disputes, and
+        complying with applicable legal obligations. Retention periods may
+        vary depending on the type of information and its purpose.
+      </p>
+    ),
+  },
+  {
+    id: "thirdparty",
+    icon: Globe,
+    title: "8. Third-Party Websites and Services",
+    content: (
+      <p>
+        Our website may contain links to external websites, job portals,
+        employer websites, social media platforms, or third-party services.
+        TechBy does not control these external platforms and is not
+        responsible for their content, privacy practices, or security. We
+        encourage users to review the privacy policies of those services
+        before sharing personal information.
+      </p>
+    ),
+  },
+  {
+    id: "rights",
+    icon: UserCheck,
+    title: "9. Your Privacy Rights",
+    content: (
+      <>
+        <p>
+          Depending on applicable laws, you may have the right to:
+        </p>
+        <ul>
+          <li>Request access to personal information we hold about you.</li>
+          <li>Request correction of inaccurate or incomplete information.</li>
+          <li>Request deletion of your personal information, subject to legal obligations.</li>
+          <li>Withdraw consent where processing is based on your consent.</li>
+          <li>Raise concerns or complaints about how your information is handled.</li>
+        </ul>
+        <p>
+          To make a privacy-related request, contact us using the email address
+          provided below.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "children",
+    icon: ShieldCheck,
+    title: "10. Children's Privacy",
+    content: (
+      <p>
+        TechBy is not intended to knowingly collect personal information from
+        children in violation of applicable laws. If you believe a child has
+        provided personal information to us without appropriate authorization,
+        please contact us so we can review the request and take appropriate
+        action.
+      </p>
+    ),
+  },
+  {
+    id: "changes",
+    icon: RefreshCw,
+    title: "11. Changes to This Privacy Policy",
+    content: (
+      <p>
+        We may update this Privacy Policy from time to time to reflect changes
+        in our services, business practices, or applicable legal requirements.
+        Any revised version will be published on this page with an updated
+        effective date. We encourage users to review this page periodically.
+      </p>
+    ),
+  },
+];
+
 export default function PrivacyPolicy() {
-return (
-<> <Navbar />
-
-
-  <section className="bg-slate-950 min-h-screen pt-28 pb-20">
-    <div className="max-w-6xl mx-auto px-6">
-
+  return (
+    <main className="min-h-screen bg-slate-50 text-slate-800">
+      <Navbar/>
       {/* Hero */}
-      <div className="text-center mb-16">
+      <section className="relative overflow-hidden mt-20 bg-slate-950">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.2),transparent_45%)]" />
 
-        <span className="inline-block bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-full text-sm font-semibold mb-5">
-          Legal Information
-        </span>
+        <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-sm font-semibold text-emerald-300">
+              <ShieldCheck size={17} />
+              Your Privacy Matters
+            </div>
 
-        <h1 className="text-5xl md:text-6xl font-bold text-white">
-          Privacy Policy
-        </h1>
+            <h1 className="mt-7 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+              Privacy <span className="text-emerald-400">Policy</span>
+            </h1>
 
-        <p className="text-slate-400 max-w-3xl mx-auto mt-6 text-lg leading-8">
-          Your privacy is important to us. This Privacy Policy explains
-          how TechBy collects, uses, and protects information when you
-          visit and use our job opportunity platform.
-        </p>
+            <p className="mt-5 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+              At TechBy, we respect your privacy and are committed to
+              protecting the personal information you share with us while
+              exploring job opportunities and using our services.
+            </p>
 
-        <p className="text-slate-500 mt-6">
-          Last Updated: August 2026
-        </p>
-
-      </div>
-
-      {/* Content */}
-      <div className="space-y-8">
-
-        {/* 1 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            1. About TechBy
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            TechBy is a job opportunity platform that helps users discover
-            and access updated job openings from companies and other
-            publicly available sources. Our purpose is to make it easier
-            for job seekers to find relevant employment opportunities in
-            one place.
-          </p>
-
-          <p className="text-slate-300 leading-8 mt-4">
-            TechBy does not act as an employer or guarantee employment.
-            Job seekers are responsible for reviewing and verifying job
-            information before applying.
-          </p>
-
+            <p className="mt-6 text-sm text-slate-400">
+              Effective Date: November 25, 2026
+            </p>
+          </div>
         </div>
+      </section>
 
-        {/* 2 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            2. Information We Collect
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            TechBy is designed so that users can browse available job
-            opportunities without creating an account. We do not require
-            users to provide personal information simply to view job
-            listings.
-          </p>
-
-          <p className="text-slate-300 leading-8 mt-4">
-            We may automatically collect limited technical information
-            when you visit our website, such as your IP address, browser
-            type, device information, operating system, pages visited,
-            and general website usage information.
-          </p>
-
+      {/* Policy Intro */}
+      <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-8">
+        <div className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm sm:p-8">
+          <div className="flex items-start gap-4">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <LockKeyhole size={24} />
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">
+                About This Policy
+              </h2>
+              <p className="mt-2 text-sm leading-7 text-slate-600">
+                This Privacy Policy explains how TechBy collects, uses,
+                stores, and shares information when you visit{" "}
+                <a
+                  href="https://techby.in"
+                  className="font-semibold text-emerald-600 hover:underline"
+                >
+                  techby.in
+                </a>{" "}
+                or use our services. By using our website, you acknowledge
+                this policy. Where consent is legally required, we will seek
+                it separately.
+              </p>
+            </div>
+          </div>
         </div>
+      </section>
 
-        {/* 3 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
+      {/* Policy Layout */}
+      <section className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[260px_1fr] lg:py-16">
+        {/* Table of Contents */}
+        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-5 lg:sticky lg:top-24">
+          <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-slate-900">
+            On This Page
+          </h3>
 
-          <h2 className="text-2xl font-bold text-white mb-5">
-            3. How We Use Information
-          </h2>
+          <nav className="space-y-1">
+            {sections.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
+              >
+                <span>{section.title}</span>
+                <ChevronRight size={15} />
+              </a>
+            ))}
+          </nav>
+        </aside>
 
-          <p className="text-slate-300 leading-8 mb-4">
-            Information collected through the website may be used to:
-          </p>
+        {/* Policy Content */}
+        <div className="space-y-5">
+          {sections.map((section) => {
+            const Icon = section.icon;
 
-          <ul className="space-y-4 text-slate-300">
+            return (
+              <article
+                id={section.id}
+                key={section.id}
+                className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <Icon size={21} />
+                  </div>
 
-            <li>• Operate and maintain the TechBy website.</li>
+                  <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
+                    {section.title}
+                  </h2>
+                </div>
 
-            <li>• Improve website performance and user experience.</li>
+                <div className="policy-content mt-5 space-y-4 text-sm leading-8 text-slate-600">
+                  {section.content}
+                </div>
+              </article>
+            );
+          })}
 
-            <li>• Understand how visitors use our website.</li>
+          {/* Contact */}
+          <div className="rounded-2xl bg-slate-950 p-7 text-white sm:p-9">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+              <Mail size={24} />
+            </div>
 
-            <li>• Monitor and prevent fraudulent or abusive activity.</li>
+            <h2 className="mt-5 text-2xl font-extrabold">
+              Questions About Your Privacy?
+            </h2>
 
-            <li>• Maintain website security.</li>
+            <p className="mt-3 text-sm leading-7 text-slate-300">
+              If you have questions, concerns, or requests regarding this
+              Privacy Policy or your personal information, please contact
+              our team.
+            </p>
 
-            <li>• Improve and develop our job-search services.</li>
-
-          </ul>
-
+            <a
+              href="mailto:support@techby.in?subject=Privacy%20Policy%20Query"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 font-bold text-white transition hover:bg-emerald-600"
+            >
+              <Mail size={17} />
+              support@techby.in
+            </a>
+          </div>
         </div>
-
-        {/* 4 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            4. Job Opportunities
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            TechBy publishes and displays job opportunities to help users
-            discover available employment opportunities. Job information
-            may be obtained from publicly available sources, companies,
-            recruiters, or other legitimate sources.
-          </p>
-
-          <p className="text-slate-300 leading-8 mt-4">
-            While we make reasonable efforts to keep job information
-            updated, TechBy does not guarantee that every job listing is
-            accurate, complete, current, or still available.
-          </p>
-
-          <p className="text-slate-300 leading-8 mt-4">
-            Users should independently verify the job position, company,
-            salary, eligibility requirements, application process, and
-            other relevant details before applying.
-          </p>
-
-        </div>
-
-        {/* 5 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            5. Cookies and Similar Technologies
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            TechBy and certain third-party services may use cookies and
-            similar technologies to improve website functionality,
-            understand website usage, measure advertising performance,
-            and provide relevant advertisements.
-          </p>
-
-          <p className="text-slate-300 leading-8 mt-4">
-            You can manage or disable cookies through your browser
-            settings. Disabling certain cookies may affect some website
-            functionality.
-          </p>
-
-        </div>
-
-        {/* 6 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            6. Third-Party Services and Advertisements
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            TechBy may use third-party services for website analytics,
-            advertising, hosting, security, or other website-related
-            functions.
-          </p>
-
-          <p className="text-slate-300 leading-8 mt-4">
-            These third-party providers may collect or process certain
-            information according to their own privacy policies. TechBy
-            does not control the privacy practices of third-party
-            services.
-          </p>
-
-        </div>
-
-        {/* 7 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            7. External Websites
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            Some job listings may contain links to external company
-            websites, recruitment platforms, or application pages.
-          </p>
-
-          <p className="text-slate-300 leading-8 mt-4">
-            Once you leave TechBy and visit an external website, that
-            website's privacy policy and terms will apply. TechBy is not
-            responsible for the privacy practices, content, security, or
-            policies of external websites.
-          </p>
-
-        </div>
-
-        {/* 8 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            8. Data Security
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            We take reasonable measures to protect information collected
-            through our website. However, no method of transmitting or
-            storing information online can be guaranteed to be completely
-            secure.
-          </p>
-
-        </div>
-
-        {/* 9 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            9. Children's Privacy
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            TechBy is intended for individuals who are legally able to
-            seek employment. We do not knowingly collect personal
-            information from children.
-          </p>
-
-        </div>
-
-        {/* 10 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            10. Changes to This Privacy Policy
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            TechBy may update this Privacy Policy from time to time to
-            reflect changes to our website, services, technology, or legal
-            requirements. Any updates will be published on this page with
-            a revised "Last Updated" date.
-          </p>
-
-        </div>
-
-        {/* 11 */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8">
-
-          <h2 className="text-2xl font-bold text-white mb-5">
-            11. Contact Us
-          </h2>
-
-          <p className="text-slate-300 leading-8">
-            If you have questions, concerns, or requests regarding this
-            Privacy Policy or the way TechBy handles information, please
-            contact us through the contact information provided on our
-            website.
-          </p>
-
-        </div>
-
-      </div>
-
-    </div>
-  </section>
-
-  <Footer />
-</>
-
-
-);
+      </section>
+<Footer/>
+      <style>{`
+        .policy-content ul {
+          list-style: disc;
+          padding-left: 1.35rem;
+        }
+        .policy-content li {
+          padding-left: 0.25rem;
+          margin-top: 0.45rem;
+        }
+        html {
+          scroll-behavior: smooth;
+        }
+      `}</style>
+    </main>
+  );
 }

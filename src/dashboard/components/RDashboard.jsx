@@ -1,5 +1,11 @@
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
 import {
   BriefcaseBusiness,
   Users,
@@ -17,7 +23,11 @@ import {
   RefreshCw,
   AlertCircle,
   LoaderCircle,
+  LayoutDashboard,
+  CheckCircle2,
+  Activity,
 } from "lucide-react";
+
 import { Link } from "react-router-dom";
 import { auth } from "../../../firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -28,19 +38,19 @@ const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 // FIREBASE AUTH
 // --------------------------------------------------
 
-const getFirebaseUser = () => {
-  return new Promise((resolve, reject) => {
+const getFirebaseUser = () =>
+  new Promise((resolve, reject) => {
     if (auth.currentUser) {
       resolve(auth.currentUser);
       return;
     }
 
-    let unsubscribe;
+    let unsubscribe = () => {};
 
     unsubscribe = onAuthStateChanged(
       auth,
       (user) => {
-        unsubscribe?.();
+        unsubscribe();
 
         if (user) {
           resolve(user);
@@ -51,12 +61,11 @@ const getFirebaseUser = () => {
         }
       },
       (error) => {
-        unsubscribe?.();
+        unsubscribe();
         reject(error);
       }
     );
   });
-};
 
 // --------------------------------------------------
 // HELPERS
@@ -70,7 +79,7 @@ const getArray = (data, key) => {
 };
 
 const getSubmissionStatus = (submission) =>
-  submission.status || submission.currentStatus || "Submitted";
+  submission?.status || submission?.currentStatus || "Submitted";
 
 const getInitials = (name = "") =>
   name
@@ -97,13 +106,13 @@ const formatDate = (date) => {
 
 const getCandidateName = (submission) => {
   const candidate =
-    submission.candidateId &&
+    submission?.candidateId &&
     typeof submission.candidateId === "object"
       ? submission.candidateId
       : {};
 
   return (
-    submission.candidateName ||
+    submission?.candidateName ||
     candidate.name ||
     candidate.candidateName ||
     "Unknown Candidate"
@@ -112,24 +121,31 @@ const getCandidateName = (submission) => {
 
 const getJobDetails = (submission) => {
   const job =
-    submission.jobId && typeof submission.jobId === "object"
+    submission?.jobId && typeof submission.jobId === "object"
       ? submission.jobId
       : {};
 
   return {
     role:
-      submission.jobTitle ||
-      submission.role ||
+      submission?.jobTitle ||
+      submission?.role ||
       job.jobTitle ||
       job.title ||
       "Role not specified",
 
     client:
-      submission.clientName ||
-      submission.client ||
+      submission?.clientName ||
+      submission?.client ||
       job.clientName ||
       "Confidential Client",
   };
+};
+
+const getDateValue = (item) => {
+  const value = item?.createdAt || item?.submittedAt || item?.updatedAt;
+  const date = new Date(value || 0).getTime();
+
+  return Number.isNaN(date) ? 0 : date;
 };
 
 // --------------------------------------------------
@@ -137,27 +153,28 @@ const getJobDetails = (submission) => {
 // --------------------------------------------------
 
 const statusStyles = {
-  Submitted: "bg-blue-50 text-blue-700 ring-blue-600/20",
-  "Under Review": "bg-amber-50 text-amber-700 ring-amber-600/20",
-  "Submitted to Client": "bg-violet-50 text-violet-700 ring-violet-600/20",
-  "Interview Scheduled": "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  Selected: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  Rejected: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  Backup: "bg-orange-50 text-orange-700 ring-orange-600/20",
-  Active: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-  Urgent: "bg-rose-50 text-rose-700 ring-rose-600/20",
-  "On Hold": "bg-amber-50 text-amber-700 ring-amber-600/20",
+  Submitted: "bg-blue-50 text-blue-700 ring-blue-600/15",
+  "Under Review": "bg-amber-50 text-amber-700 ring-amber-600/15",
+  "Submitted to Client": "bg-violet-50 text-violet-700 ring-violet-600/15",
+  "Interview Scheduled": "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
+  Selected: "bg-teal-50 text-teal-700 ring-teal-600/15",
+  Rejected: "bg-rose-50 text-rose-700 ring-rose-600/15",
+  Backup: "bg-orange-50 text-orange-700 ring-orange-600/15",
+  Active: "bg-emerald-50 text-emerald-700 ring-emerald-600/15",
+  Urgent: "bg-rose-50 text-rose-700 ring-rose-600/15",
+  "On Hold": "bg-amber-50 text-amber-700 ring-amber-600/15",
   Closed: "bg-slate-100 text-slate-600 ring-slate-200",
 };
 
 function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${
         statusStyles[status] ||
         "bg-slate-100 text-slate-600 ring-slate-200"
       }`}
     >
+      <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current opacity-70" />
       {status || "Submitted"}
     </span>
   );
@@ -178,9 +195,9 @@ function StatCard({ item }) {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-start justify-between">
-        <div>
+    <div className="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-slate-500">
             {item.label}
           </p>
@@ -190,14 +207,18 @@ function StatCard({ item }) {
           </h3>
         </div>
 
-        <div className={`rounded-xl p-3 ${iconColors[item.color]}`}>
-          <Icon size={21} />
+        <div
+          className={`rounded-xl p-3 ${iconColors[item.color]}`}
+        >
+          <Icon size={21} strokeWidth={1.9} />
         </div>
       </div>
 
-      <div className="mt-4 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-        <TrendingUp size={14} />
-        {item.change}
+      <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+        <span className="flex items-center gap-1 text-xs font-medium text-slate-400">
+          <TrendingUp size={13} />
+          {item.change}
+        </span>
       </div>
     </div>
   );
@@ -207,28 +228,65 @@ function StatCard({ item }) {
 // SECTION HEADING
 // --------------------------------------------------
 
-function SectionHeading({ title, description, action, to }) {
+function SectionHeading({
+  title,
+  description,
+  action,
+  to,
+}) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 className="text-base font-bold text-slate-900">
+        <h2 className="text-base font-bold tracking-tight text-slate-900">
           {title}
         </h2>
 
         {description && (
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
             {description}
           </p>
         )}
       </div>
 
-      {action && (
+      {action && to && (
         <Link
           to={to}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 transition hover:text-emerald-800"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800 sm:text-sm"
         >
           {action}
           <ArrowRight size={15} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+// --------------------------------------------------
+// EMPTY STATE
+// --------------------------------------------------
+
+function EmptyState({ icon: Icon, title, description, to, action }) {
+  return (
+    <div className="flex min-h-[190px] flex-col items-center justify-center px-4 py-8 text-center">
+      <div className="mb-3 rounded-2xl bg-slate-100 p-4 text-slate-400">
+        <Icon size={25} strokeWidth={1.7} />
+      </div>
+
+      <p className="text-sm font-semibold text-slate-700">
+        {title}
+      </p>
+
+      <p className="mt-1 max-w-xs text-xs leading-5 text-slate-400">
+        {description}
+      </p>
+
+      {to && action && (
+        <Link
+          to={to}
+          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+        >
+          {action}
+          <ArrowRight size={14} />
         </Link>
       )}
     </div>
@@ -253,6 +311,9 @@ export default function RDashboard() {
     day: "numeric",
     year: "numeric",
   });
+
+  const recruiterName =
+    auth.currentUser?.displayName?.split(" ")[0] || "Recruiter";
 
   // ------------------------------------------------
   // API REQUEST
@@ -379,12 +440,8 @@ export default function RDashboard() {
 
   const recentSubmissions = useMemo(() => {
     return [...submissions]
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt || b.submittedAt || 0).getTime() -
-          new Date(a.createdAt || a.submittedAt || 0).getTime()
-      )
-      .slice(0, 4)
+      .sort((a, b) => getDateValue(b) - getDateValue(a))
+      .slice(0, 5)
       .map((item) => {
         const details = getJobDetails(item);
         const candidateName = getCandidateName(item);
@@ -418,9 +475,9 @@ export default function RDashboard() {
         location: job.location || "Location not specified",
 
         experience:
-          job.experienceMin && job.experienceMax
+          job.experienceMin != null && job.experienceMax != null
             ? `${job.experienceMin}-${job.experienceMax} Years`
-            : job.experienceMin
+            : job.experienceMin != null
               ? `${job.experienceMin}+ Years`
               : "Not specified",
 
@@ -455,52 +512,158 @@ export default function RDashboard() {
   const totalPipeline = submissions.length;
 
   // ------------------------------------------------
+  // QUICK ACTIONS
+  // ------------------------------------------------
+
+  const quickActions = [
+    {
+      title: "Create Requirement",
+      description: "Add a new job opening",
+      icon: Plus,
+      to: "/recruiter/jobs",
+      color: "emerald",
+    },
+    {
+      title: "Add Candidate",
+      description: "Manage your talent pool",
+      icon: Users,
+      to: "/recruiter/candidates",
+      color: "blue",
+    },
+    {
+      title: "Track Submissions",
+      description: "Check candidate progress",
+      icon: FileText,
+      to: "/recruiter/submissions",
+      color: "violet",
+    },
+    {
+      title: "Manage Vendors",
+      description: "View vendor directory",
+      icon: Building2,
+      to: "/recruiter/vendors",
+      color: "amber",
+    },
+  ];
+
+  const actionColors = {
+    emerald: {
+      icon: "bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100",
+      hover: "hover:border-emerald-200 hover:bg-emerald-50/30",
+    },
+    blue: {
+      icon: "bg-blue-50 text-blue-700 group-hover:bg-blue-100",
+      hover: "hover:border-blue-200 hover:bg-blue-50/30",
+    },
+    violet: {
+      icon: "bg-violet-50 text-violet-700 group-hover:bg-violet-100",
+      hover: "hover:border-violet-200 hover:bg-violet-50/30",
+    },
+    amber: {
+      icon: "bg-amber-50 text-amber-700 group-hover:bg-amber-100",
+      hover: "hover:border-amber-200 hover:bg-amber-50/30",
+    },
+  };
+
+  // ------------------------------------------------
   // RENDER
   // ------------------------------------------------
 
   return (
-    <div className="space-y-7">
+    <div className="min-h-full space-y-6 pb-8">
 
-      {/* WELCOME SECTION */}
+      {/* PAGE HEADER */}
 
-      <section className="flex flex-col justify-between gap-5 rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-sm sm:flex-row sm:items-center sm:p-8">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-emerald-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Recruiter Workspace
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-700">
+            <LayoutDashboard size={14} />
+            Recruiter Overview
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Welcome back, Chitransh!
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Dashboard
           </h1>
 
-          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">
-            Here's an overview of your recruitment activity. Keep track
-            of requirements, candidates and submissions from one place.
-          </p>
-
-          <p className="mt-4 flex items-center gap-2 text-xs text-slate-400">
-            <CalendarDays size={14} />
-            {today}
+          <p className="mt-1 text-sm text-slate-500">
+            Welcome back, {recruiterName}. Here's your recruitment overview.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-500 sm:flex">
+            <CalendarDays size={15} className="text-slate-400" />
+            {today}
+          </div>
+
+          <button
+            type="button"
+            onClick={fetchDashboard}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw
+              size={15}
+              className={loading ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+
           <Link
             to="/recruiter/jobs"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-emerald-400"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
           >
             <Plus size={17} />
             New Requirement
           </Link>
+        </div>
+      </div>
 
-          <Link
-            to="/recruiter/candidates"
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
-          >
-            <Users size={17} />
-            View Candidates
-          </Link>
+      {/* WELCOME BANNER */}
+
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 text-white shadow-sm sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[35px] border-white/[0.04]" />
+        <div className="pointer-events-none absolute -bottom-36 right-40 h-72 w-72 rounded-full border-[35px] border-emerald-300/[0.06]" />
+
+        <div className="relative z-10 flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div className="max-w-xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-medium text-emerald-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Recruiter Workspace
+            </div>
+
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Welcome back, {recruiterName}!
+            </h2>
+
+            <p className="mt-3 max-w-lg text-sm leading-6 text-slate-300">
+              Manage job requirements, build your candidate pipeline, and
+              stay updated on every submission from one workspace.
+            </p>
+
+            <div className="mt-5 flex items-center gap-2 text-xs text-slate-400">
+              <Activity size={15} className="text-emerald-400" />
+              Your recruitment activity at a glance
+            </div>
+          </div>
+
+          <div className="relative flex flex-wrap gap-3">
+            <Link
+              to="/recruiter/jobs"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-emerald-950/20 transition hover:bg-emerald-400"
+            >
+              <Plus size={17} />
+              Create Requirement
+            </Link>
+
+            <Link
+              to="/recruiter/candidates"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+            >
+              <Users size={17} />
+              Candidates
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -508,53 +671,58 @@ export default function RDashboard() {
 
       {error && (
         <div className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <AlertCircle size={18} />
-            {error}
+          <div className="flex items-start gap-2">
+            <AlertCircle size={18} className="mt-0.5 shrink-0" />
+            <span>{error}</span>
           </div>
 
           <button
+            type="button"
             onClick={fetchDashboard}
             disabled={loading}
-            className="inline-flex items-center gap-2 font-semibold hover:underline disabled:opacity-50"
+            className="inline-flex shrink-0 items-center gap-2 font-semibold hover:underline disabled:opacity-50"
           >
-            <RefreshCw size={15} />
-            Retry
+            <RefreshCw size={14} />
+            Try again
           </button>
         </div>
       )}
 
-      {/* LOADING MESSAGE */}
+      {/* LOADING INDICATOR */}
 
       {loading && (
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-500">
-          <LoaderCircle size={18} className="animate-spin" />
-          Loading your recruitment dashboard...
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500">
+          <LoaderCircle
+            size={17}
+            className="animate-spin text-emerald-600"
+          />
+          Updating your recruitment data...
         </div>
       )}
 
-      {/* REFRESH BUTTON */}
+      {/* KPI CARDS */}
 
-      <div className="flex justify-end">
-        <button
-          onClick={fetchDashboard}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
-        >
-          <RefreshCw
-            size={15}
-            className={loading ? "animate-spin" : ""}
-          />
-          Refresh Dashboard
-        </button>
-      </div>
+      <section>
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-sm font-bold text-slate-900">
+              Recruitment Summary
+            </h2>
+            <p className="mt-1 text-xs text-slate-400">
+              Your current workspace performance
+            </p>
+          </div>
 
-      {/* STATISTICS */}
+          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Overview
+          </span>
+        </div>
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((item) => (
-          <StatCard key={item.label} item={item} />
-        ))}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((item) => (
+            <StatCard key={item.label} item={item} />
+          ))}
+        </div>
       </section>
 
       {/* MAIN CONTENT */}
@@ -563,20 +731,20 @@ export default function RDashboard() {
 
         {/* RECENT SUBMISSIONS */}
 
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm xl:col-span-2">
           <div className="p-5 sm:p-6">
             <SectionHeading
               title="Recent Submissions"
-              description="Track your latest candidate submissions and progress."
-              action="View all submissions"
+              description="Your latest candidate submissions and their progress."
+              action="View all"
               to="/recruiter/submissions"
             />
 
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[650px] text-left">
+              <table className="w-full min-w-[620px] text-left">
                 <thead>
-                  <tr className="border-y border-slate-100 text-xs uppercase tracking-wider text-slate-400">
-                    <th className="py-3 pr-4 font-semibold">
+                  <tr className="border-y border-slate-100 bg-slate-50/70 text-[10px] uppercase tracking-wider text-slate-400">
+                    <th className="py-3 pl-3 pr-4 font-semibold">
                       Candidate
                     </th>
                     <th className="px-4 py-3 font-semibold">
@@ -607,33 +775,35 @@ export default function RDashboard() {
                         key={item.id}
                         className="transition hover:bg-slate-50/70"
                       >
-                        <td className="py-4 pr-4">
+                        <td className="py-4 pl-3 pr-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs font-bold text-slate-700">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xs font-bold text-emerald-700">
                               {item.initials}
                             </div>
 
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-slate-800">
+                              <p className="max-w-[180px] truncate text-sm font-semibold text-slate-800">
                                 {item.candidate}
                               </p>
 
-                              <p className="mt-0.5 max-w-[210px] truncate text-xs text-slate-500">
+                              <p className="mt-0.5 max-w-[180px] truncate text-xs text-slate-400">
                                 {item.role}
                               </p>
 
-                              <p className="mt-1 text-[11px] text-slate-400">
-                                {String(item.id || "").slice(-8).toUpperCase()}
+                              <p className="mt-1 text-[10px] text-slate-400">
+                                ID: {String(item.id || "").slice(-8).toUpperCase()}
                               </p>
                             </div>
                           </div>
                         </td>
 
-                        <td className="px-4 py-4 text-sm font-medium text-slate-600">
-                          {item.client}
+                        <td className="px-4 py-4">
+                          <span className="block max-w-[150px] truncate text-sm font-medium text-slate-600">
+                            {item.client}
+                          </span>
                         </td>
 
-                        <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-500">
+                        <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-500">
                           {item.date}
                         </td>
 
@@ -644,23 +814,14 @@ export default function RDashboard() {
                     ))
                   ) : (
                     <tr>
-                      <td
-                        colSpan="4"
-                        className="py-12 text-center text-sm text-slate-400"
-                      >
-                        <FileText
-                          size={30}
-                          className="mx-auto mb-3 text-slate-300"
+                      <td colSpan="4">
+                        <EmptyState
+                          icon={FileText}
+                          title="No submissions yet"
+                          description="Your candidate submissions will appear here once you start submitting profiles."
+                          to="/recruiter/submissions"
+                          action="Go to submissions"
                         />
-                        No submissions found yet.
-                        <div className="mt-2">
-                          <Link
-                            to="/recruiter/submissions"
-                            className="font-semibold text-emerald-700 hover:underline"
-                          >
-                            Create your first submission
-                          </Link>
-                        </div>
                       </td>
                     </tr>
                   )}
@@ -672,23 +833,23 @@ export default function RDashboard() {
 
         {/* SUBMISSION PIPELINE */}
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
           <SectionHeading
             title="Submission Pipeline"
-            description="Current status of your submissions."
+            description="Current distribution of your submissions."
           />
 
-          <div className="mb-6 rounded-xl bg-slate-50 p-4">
-            <p className="text-sm text-slate-500">
+          <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+            <p className="text-xs font-medium text-slate-500">
               Total submissions
             </p>
 
             <div className="mt-1 flex items-end justify-between">
-              <h3 className="text-3xl font-bold text-slate-900">
+              <h3 className="text-3xl font-bold tracking-tight text-slate-900">
                 {totalPipeline}
               </h3>
 
-              <span className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
+              <span className="mb-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                 <TrendingUp size={13} />
                 All time
               </span>
@@ -698,7 +859,7 @@ export default function RDashboard() {
               {pipeline.map((item) => (
                 <div
                   key={item.label}
-                  className={item.color}
+                  className={`${item.color} transition-all duration-500`}
                   style={{
                     width:
                       totalPipeline > 0
@@ -711,27 +872,28 @@ export default function RDashboard() {
             </div>
           </div>
 
-          <div className="space-y-4">
+          <div className="mt-6 space-y-4">
             {pipeline.map((item) => (
               <div key={item.label}>
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`h-2.5 w-2.5 rounded-full ${item.color}`}
+                      className={`h-2 w-2 shrink-0 rounded-full ${item.color}`}
                     />
-                    <span className="text-sm text-slate-600">
+
+                    <span className="truncate text-xs font-medium text-slate-600">
                       {item.label}
                     </span>
                   </div>
 
-                  <span className="text-sm font-bold text-slate-800">
+                  <span className="text-xs font-bold tabular-nums text-slate-800">
                     {item.value}
                   </span>
                 </div>
 
                 <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className={`h-full rounded-full ${item.color}`}
+                    className={`h-full rounded-full ${item.color} transition-all duration-500`}
                     style={{
                       width:
                         totalPipeline > 0
@@ -748,32 +910,33 @@ export default function RDashboard() {
 
       {/* ACTIVE REQUIREMENTS */}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
         <SectionHeading
           title="Active Job Requirements"
-          description="Requirements that need your attention."
+          description="Your currently active openings and hiring needs."
           action="Manage requirements"
           to="/recruiter/jobs"
         />
 
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          {loading ? (
-            <div className="py-8 text-sm text-slate-400">
-              Loading requirements...
-            </div>
-          ) : activeRequirements.length > 0 ? (
-            activeRequirements.map((job) => (
+        {loading ? (
+          <div className="flex items-center gap-2 py-10 text-sm text-slate-400">
+            <LoaderCircle size={16} className="animate-spin" />
+            Loading requirements...
+          </div>
+        ) : activeRequirements.length > 0 ? (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {activeRequirements.map((job) => (
               <div
                 key={job.id}
-                className="rounded-xl border border-slate-200 p-4 transition hover:border-emerald-200 hover:shadow-sm"
+                className="group rounded-xl border border-slate-200 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="text-xs font-semibold text-slate-400">
-                      {String(job.id || "").slice(-8).toUpperCase()}
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                      REQ-{String(job.id || "").slice(-8).toUpperCase()}
                     </span>
 
-                    <h3 className="mt-2 text-sm font-bold leading-5 text-slate-900">
+                    <h3 className="mt-2 line-clamp-2 text-sm font-bold leading-5 text-slate-900">
                       {job.title}
                     </h3>
                   </div>
@@ -781,24 +944,33 @@ export default function RDashboard() {
                   <StatusBadge status={job.priority} />
                 </div>
 
-                <div className="mt-4 space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <Building2 size={14} />
-                    {job.client}
+                <div className="mt-5 space-y-3">
+                  <div className="flex items-center gap-2.5 text-xs text-slate-500">
+                    <Building2
+                      size={15}
+                      className="shrink-0 text-slate-400"
+                    />
+                    <span className="truncate">{job.client}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <MapPin size={14} />
-                    {job.location}
+                  <div className="flex items-center gap-2.5 text-xs text-slate-500">
+                    <MapPin
+                      size={15}
+                      className="shrink-0 text-slate-400"
+                    />
+                    <span className="truncate">{job.location}</span>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <UserRound size={14} />
-                    {job.experience}
+                  <div className="flex items-center gap-2.5 text-xs text-slate-500">
+                    <UserRound
+                      size={15}
+                      className="shrink-0 text-slate-400"
+                    />
+                    <span>{job.experience}</span>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
+                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                   <span className="text-xs text-slate-500">
                     <span className="font-bold text-slate-800">
                       {job.submissions}
@@ -808,145 +980,108 @@ export default function RDashboard() {
 
                   <Link
                     to="/recruiter/jobs"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800"
                   >
                     View details
                     <ChevronRight size={14} />
                   </Link>
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="py-8 text-sm text-slate-400">
-              No active requirements found.
-              <Link
-                to="/recruiter/jobs"
-                className="ml-2 font-semibold text-emerald-700 hover:underline"
-              >
-                Create requirement
-              </Link>
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <EmptyState
+            icon={BriefcaseBusiness}
+            title="No active requirements"
+            description="Create your first job requirement to start building your recruitment pipeline."
+            to="/recruiter/jobs"
+            action="Create requirement"
+          />
+        )}
       </section>
 
       {/* QUICK ACTIONS */}
 
-      <section className="grid grid-cols-1 gap-6">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <SectionHeading
-            title="Quick Actions"
-            description="Common tasks to help you work faster."
-          />
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+        <SectionHeading
+          title="Quick Actions"
+          description="Access your most frequently used recruiter tools."
+        />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link
-              to="/recruiter/jobs"
-              className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/40"
-            >
-              <div className="rounded-xl bg-emerald-50 p-3 text-emerald-700 transition group-hover:bg-emerald-100">
-                <Plus size={19} />
-              </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {quickActions.map((action) => {
+            const Icon = action.icon;
+            const colors = actionColors[action.color];
 
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-slate-800">
-                  Create Requirement
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Add a new job opening
-                </p>
-              </div>
+            return (
+              <Link
+                key={action.title}
+                to={action.to}
+                className={`group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition duration-200 ${colors.hover}`}
+              >
+                <div
+                  className={`rounded-xl p-3 transition ${colors.icon}`}
+                >
+                  <Icon size={19} />
+                </div>
 
-              <ArrowUpRight size={16} className="text-slate-400" />
-            </Link>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-slate-800">
+                    {action.title}
+                  </p>
 
-            <Link
-              to="/recruiter/candidates"
-              className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/40"
-            >
-              <div className="rounded-xl bg-blue-50 p-3 text-blue-700 transition group-hover:bg-blue-100">
-                <Users size={19} />
-              </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {action.description}
+                  </p>
+                </div>
 
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-slate-800">
-                  Add Candidate
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Manage your talent pool
-                </p>
-              </div>
+                <ArrowUpRight
+                  size={16}
+                  className="shrink-0 text-slate-400 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-700"
+                />
+              </Link>
+            );
+          })}
+        </div>
 
-              <ArrowUpRight size={16} className="text-slate-400" />
-            </Link>
+        {/* REMINDER */}
+
+        <div className="mt-5 flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/80 p-4">
+          <div className="rounded-lg bg-white p-2.5 text-slate-500 shadow-sm">
+            <Clock3 size={17} />
+          </div>
+
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-slate-800">
+              Keep your recruitment pipeline moving
+            </p>
+
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              Review pending profiles, track candidate progress, and follow
+              up on client feedback to keep your hiring activities organized.
+            </p>
 
             <Link
               to="/recruiter/submissions"
-              className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-violet-300 hover:bg-violet-50/40"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 transition hover:text-emerald-800"
             >
-              <div className="rounded-xl bg-violet-50 p-3 text-violet-700 transition group-hover:bg-violet-100">
-                <FileText size={19} />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-slate-800">
-                  Track Submissions
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Check candidate progress
-                </p>
-              </div>
-
-              <ArrowUpRight size={16} className="text-slate-400" />
+              Review submissions
+              <ArrowRight size={13} />
             </Link>
-
-            <Link
-              to="/recruiter/vendors"
-              className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50/40"
-            >
-              <div className="rounded-xl bg-amber-50 p-3 text-amber-700 transition group-hover:bg-amber-100">
-                <Building2 size={19} />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-slate-800">
-                  Manage Vendors
-                </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  View vendor directory
-                </p>
-              </div>
-
-              <ArrowUpRight size={16} className="text-slate-400" />
-            </Link>
-          </div>
-
-          <div className="mt-5 flex items-start gap-3 rounded-xl bg-slate-50 p-4">
-            <div className="rounded-lg bg-white p-2 text-slate-500 shadow-sm">
-              <Clock3 size={17} />
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-slate-800">
-                Stay on top of your submissions
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-slate-500">
-                Review pending profiles and follow up on client feedback
-                to keep your recruitment pipeline moving.
-              </p>
-
-              <Link
-                to="/recruiter/submissions"
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
-              >
-                Review submissions
-                <ArrowRight size={13} />
-              </Link>
-            </div>
           </div>
         </div>
       </section>
+
+      {/* FOOTER NOTE */}
+
+      <div className="flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-5 text-[11px] text-slate-400 sm:flex-row">
+        <span>Recruiter Workspace</span>
+
+        <span className="flex items-center gap-1.5">
+          <CheckCircle2 size={12} className="text-emerald-500" />
+          Dashboard overview
+        </span>
+      </div>
     </div>
   );
 }

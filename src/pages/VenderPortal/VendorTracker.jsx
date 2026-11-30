@@ -1,9 +1,9 @@
 
 import React from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+
 import {
   ArrowLeft,
-  ArrowRight,
   Building2,
   MapPin,
   BriefcaseBusiness,
@@ -16,27 +16,16 @@ import {
   Users,
   ShieldCheck,
   FileText,
-  Target,
   Sparkles,
-  ExternalLink,
-  Globe,
   BadgeCheck,
   CircleDollarSign,
   CalendarCheck,
-  FileSearch,
+  ChevronRight,
 } from "lucide-react";
 
-import Ads from "../../components/Ads";
 import Footer from "../../components/Footer";
-import logo from "../../assets/logo.png";
 import MobileBottomBar from "../../components/MobileBottomBar";
 import Navbar from "../../components/Navbar";
-
-// ==========================================
-// CONSTANTS
-// ==========================================
-
-const SUPPORT_EMAIL = "support@techby.in";
 
 // ==========================================
 // HELPERS
@@ -54,8 +43,26 @@ const displayValue = (value, fallback = "Not specified") => {
   return String(value);
 };
 
+const getJobId = (job) => {
+  return job?._id || job?.id || "";
+};
+
+const getJobTitle = (job) => {
+  return job?.jobTitle || job?.title || "Untitled Position";
+};
+
+const getClientName = (job) => {
+  return job?.clientName || job?.client || job?.vendorName || "";
+};
+
+const getRecruiterEmail = (job) => {
+  return String(
+    job?.recruiterWorkEmail || job?.workEmail || job?.recruiterEmail || ""
+  ).trim();
+};
+
 const getSkills = (job) => {
-  const skills = job?.skills || job?.requiredSkills || [];
+  const skills = job?.requiredSkills || job?.skills || [];
 
   if (Array.isArray(skills)) {
     return skills.filter(Boolean);
@@ -71,11 +78,48 @@ const getSkills = (job) => {
   return [];
 };
 
+// Visa Types
+const getVisaTypes = (job) => {
+  const value = job?.visaType || job?.visaTypes || [];
+
+  if (Array.isArray(value)) {
+    return value.filter(Boolean);
+  }
+
+  if (typeof value === "string") {
+    return value
+      .split(/[,;\n]/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
+// Tax Terms
+const getTaxTerms = (job) => {
+  const value = job?.taxTerm || job?.taxTerms || [];
+
+  if (Array.isArray(value)) {
+    return value.filter(Boolean);
+  }
+
+  if (typeof value === "string") {
+    return value
+      .split(/[,;\n]/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+};
+
 const formatContent = (value) => {
   if (Array.isArray(value)) {
     return value
       .map((item) => {
         if (typeof item === "string") return item;
+
         return item?.description || item?.title || "";
       })
       .filter(Boolean)
@@ -85,51 +129,51 @@ const formatContent = (value) => {
   return typeof value === "string" ? value : "";
 };
 
-// ==========================================
-// ADVERTISEMENT COMPONENT
-// ==========================================
+const getExperience = (job) => {
+  if (job?.experience || job?.experienceRequired || job?.experienceLevel) {
+    return job.experience || job.experienceRequired || job.experienceLevel;
+  }
 
-function AdSlot({ type = "banner", className = "" }) {
-  const configs = {
-    banner: {
-      label: "Advertisement",
-      adType: "728x90",
-      wrapper: "min-h-[90px] max-w-[728px]",
-    },
-    leaderboard: {
-      label: "Advertisement",
-      adType: "970x90",
-      wrapper: "min-h-[90px] max-w-[970px]",
-    },
-    square: {
-      label: "Advertisement",
-      adType: "300x250",
-      wrapper: "min-h-[250px] max-w-[300px]",
-    },
-  };
+  const min = Number(job?.experienceMin || 0);
+  const max = Number(job?.experienceMax || 0);
 
-  const config = configs[type] || configs.banner;
+  if (min === 0 && max === 0) return "Not specified";
+  if (min === max) return `${min}+ Years`;
 
-  return (
-    <div className={`w-full ${className}`}>
-      <div className="mb-2 flex items-center justify-center gap-2">
-        <span className="h-px w-6 bg-slate-200" />
-        <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400">
-          Advertisement
-        </span>
-        <span className="h-px w-6 bg-slate-200" />
-      </div>
+  return `${min} - ${max} Years`;
+};
 
-      <div className="flex w-full justify-center">
-        <div
-          className={`flex w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white ${config.wrapper}`}
-        >
-          <Ads type={config.adType} />
-        </div>
-      </div>
-    </div>
-  );
-}
+const getRate = (job) => {
+  if (job?.rate) return job.rate;
+
+  if (
+    job?.payRate === null ||
+    job?.payRate === undefined ||
+    job?.payRate === ""
+  ) {
+    return "Contact Recruiter";
+  }
+
+  return `${job.currency || "USD"} ${job.payRate} / ${
+    job.rateType || "Hourly"
+  }`;
+};
+
+const formatDate = (date) => {
+  if (!date) return "Recently posted";
+
+  const parsed = new Date(date);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return "Recently posted";
+  }
+
+  return parsed.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
 
 // ==========================================
 // REUSABLE COMPONENTS
@@ -159,7 +203,7 @@ const SectionCard = ({ icon: Icon, title, subtitle, children }) => (
   </section>
 );
 
-const DetailRow = ({ icon: Icon, label, value }) => (
+const DetailRow = ({ icon: Icon, label, value, fallback }) => (
   <div className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3 transition hover:border-emerald-100 hover:bg-emerald-50/40">
     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm">
       <Icon size={16} />
@@ -171,7 +215,7 @@ const DetailRow = ({ icon: Icon, label, value }) => (
       </p>
 
       <p className="mt-1 break-words text-sm font-bold leading-5 text-slate-800">
-        {displayValue(value)}
+        {displayValue(value, fallback || "Not specified")}
       </p>
     </div>
   </div>
@@ -183,7 +227,7 @@ const TextContent = ({ children }) => {
   if (!content.trim()) return null;
 
   return (
-    <div className="whitespace-pre-line break-words text-sm leading-7 text-slate-600">
+    <div className="whitespace-pre-line break-words text-sm font-medium leading-7 text-slate-900">
       {content}
     </div>
   );
@@ -208,6 +252,35 @@ const HighlightCard = ({ icon: Icon, label, value }) => (
 );
 
 // ==========================================
+// SUBMISSION BUTTON
+// ==========================================
+
+const SubmitToRecruiterButton = ({ email, link, className = "" }) => {
+  if (!email || !link) {
+    return (
+      <button
+        type="button"
+        disabled
+        className={`inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-slate-200 px-4 py-3.5 text-sm font-bold text-slate-500 ${className}`}
+      >
+        <Mail size={16} />
+        Recruiter Email Unavailable
+      </button>
+    );
+  }
+
+  return (
+    <a
+      href={link}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-700 ${className}`}
+    >
+      <Send size={16} />
+      Submit to Recruiter
+    </a>
+  );
+};
+
+// ==========================================
 // MAIN PAGE
 // ==========================================
 
@@ -216,36 +289,19 @@ export default function VendorJobDetails() {
   const location = useLocation();
   const { jobId } = useParams();
 
+  // Job object is passed from RecruiterAllJobs.
   const job = location.state?.job;
+
+  const currentJobId = getJobId(job);
 
   // ==========================================
   // JOB NOT FOUND
   // ==========================================
 
-  if (!job || String(job.id) !== String(jobId)) {
+  if (!job || String(currentJobId) !== String(jobId)) {
     return (
       <div className="flex min-h-screen flex-col bg-[#f5f7fb]">
-        {/* <header className="border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
-          <div className="mx-auto flex max-w-7xl items-center justify-between">
-            <a href="/">
-              <img
-                src={logo}
-                alt="TechBy"
-                className="h-10 w-auto object-contain"
-              />
-            </a>
-
-            <button
-              onClick={() => navigate("/vendor-tracker")}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700 sm:text-sm"
-            >
-              <ArrowLeft size={16} />
-              Vendor Tracker
-            </button>
-          </div>
-        </header> */}
-
-        <Navbar/>
+        <Navbar />
 
         <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-5 py-16 text-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-slate-100">
@@ -258,7 +314,7 @@ export default function VendorJobDetails() {
 
           <p className="mt-3 max-w-md text-sm leading-6 text-slate-500">
             This job information is not available in the current session.
-            Please return to Vendor Tracker and select the position again.
+            Please return to the jobs list and select the position again.
           </p>
 
           <button
@@ -266,7 +322,7 @@ export default function VendorJobDetails() {
             className="mt-7 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
           >
             <ArrowLeft size={17} />
-            Back to Vendor Tracker
+            Back to Jobs
           </button>
         </main>
 
@@ -276,49 +332,74 @@ export default function VendorJobDetails() {
   }
 
   // ==========================================
-  // JOB DATA
+  // NORMALIZED JOB DATA
   // ==========================================
 
+  const title = getJobTitle(job);
+  const client = getClientName(job);
+  const recruiterEmail = getRecruiterEmail(job);
   const skills = getSkills(job);
+  const visaTypes = getVisaTypes(job);
+  const taxTerms = getTaxTerms(job);
+  const rate = getRate(job);
 
   const description =
-    job.description || "No job description has been provided.";
+    job.jobDescription ||
+    job.description ||
+    "No job description has been provided.";
 
-  const responsibilities = formatContent(job.responsibilities);
-  const requirements = formatContent(
-    job.requirements || job.requiredQualifications
+  const experience = getExperience(job);
+
+  const openings = job.openings || job.vacancies || 1;
+
+  const responsibilities = job.responsibilities;
+  const requirements = job.requirements || job.requiredQualifications;
+  const qualifications = job.qualifications;
+  const benefits = job.benefits;
+
+  const employment = job.employmentType || job.employment || job.jobType;
+
+  const postedDate = formatDate(
+    job.postedAt || job.createdAt || job.posted
   );
-  const qualifications = formatContent(job.qualifications);
-  const benefits = formatContent(job.benefits);
 
-  const experience =
-    job.experience ||
-    job.experienceRequired ||
-    job.experienceLevel;
-
-  const openings = job.openings || job.vacancies;
+  // ==========================================
+  // EMAIL CONTENT
+  // ==========================================
 
   const emailSubject = encodeURIComponent(
-    `Candidate Submission - ${job.title}`
+    `Candidate Submission - ${title}`
   );
 
   const emailBody = encodeURIComponent(
-    `Hello TechBy Team,
+    `Hello,
 
 I have a suitable candidate for the following requirement:
 
-Position: ${job.title}
-Client: ${job.client}
-Location: ${job.location}
-Job ID: ${job.id}
+Position: ${title}
+Client: ${client || "Not specified"}
+Location: ${job.location || "Not specified"}
+Visa Type: ${visaTypes.length ? visaTypes.join(", ") : "Not specified"}
+Tax Terms: ${taxTerms.length ? taxTerms.join(", ") : "Not specified"}
+Job ID: ${currentJobId}
 
-Please share the submission process and next steps.
+Candidate Details:
+
+Candidate Name:
+Current Location:
+Work Authorization:
+Experience:
+Contact Number:
+Email:
+
+Please find the candidate's resume attached.
 
 Thank you.`
   );
 
-  const contactLink =
-    `mailto:${SUPPORT_EMAIL}?subject=${emailSubject}&body=${emailBody}`;
+  const contactLink = recruiterEmail
+    ? `mailto:${recruiterEmail}?subject=${emailSubject}&body=${emailBody}`
+    : null;
 
   // ==========================================
   // RENDER
@@ -326,51 +407,49 @@ Thank you.`
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f5f7fb] text-slate-800">
+      <Navbar />
 
-      {/* =====================================
-          NAVIGATION
-      ===================================== */}
+      {/* BREADCRUMB */}
 
-      {/* <header className="fixed inset-x-0 top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:mt-24 lg:px-8">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-2 text-xs sm:text-sm"
+        >
+          <Link
+            to="/"
+            className="font-medium text-slate-800 transition hover:text-emerald-600"
+          >
+            Home
+          </Link>
 
-          <a href="/" className="flex shrink-0 items-center">
-            <img
-              src={logo}
-              alt="TechBy Logo"
-              className="h-10 w-auto max-w-[150px] object-contain sm:h-11"
-            />
-          </a>
+          <ChevronRight size={15} className="text-slate-600" />
 
-          <div className="flex items-center gap-2">
-            <a
-              href="/jobs"
-              className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-emerald-700 sm:inline-flex"
-            >
-              Find Jobs
-            </a>
+          <Link
+            to="/all-jobs"
+            className="font-medium text-slate-800 transition hover:text-emerald-600"
+          >
+            Active Hiring
+          </Link>
 
-            <button
-              onClick={() => navigate("/vendor-tracker")}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 sm:px-4 sm:text-sm"
-            >
-              <ArrowLeft size={16} />
-              <span>Vendor Tracker</span>
-            </button>
-          </div>
-        </div>
-      </header> */}
+          <ChevronRight size={15} className="text-slate-600" />
 
-<Navbar/>
-      {/* =====================================
-          HERO SECTION
-      ===================================== */}
+          <span className="max-w-[220px] truncate font-semibold text-emerald-900 sm:max-w-md">
+            {title}
+          </span>
+        </nav>
+      </div>
 
-      <section className="relative mt-[66px] overflow-hidden bg-slate-950 sm:mt-[70px]">
+      {/* HERO SECTION */}
+
+      <section className="relative mt-[88px] overflow-hidden px-3 sm:mt-[20px] sm:px-5 lg:px-6">
+        {/* Background glow effects */}
 
         <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-emerald-500/15 blur-3xl" />
 
         <div className="pointer-events-none absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-blue-500/10 blur-3xl" />
+
+        {/* Grid pattern */}
 
         <div className="pointer-events-none absolute inset-0 opacity-[0.04]">
           <div
@@ -383,108 +462,137 @@ Thank you.`
           />
         </div>
 
-        <div className="relative mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+        {/* Rounded hero background */}
 
-          <button
-            onClick={() => navigate(-1)}
-            className="mb-7 inline-flex items-center gap-2 text-xs font-semibold text-slate-400 transition hover:text-white sm:text-sm"
-          >
-            <ArrowLeft size={17} />
-            Back to Active Hiring
-          </button>
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#081B17] shadow-2xl sm:rounded-[36px] lg:rounded-[48px]">
+          <div className="relative px-4 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+            <div className="mt-6 grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_290px]">
+              {/* JOB TITLE */}
 
-          <div className="grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_290px]">
+              <div className="min-w-0">
+                <div className="mb-5 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-bold text-emerald-300">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                    Actively Hiring
+                  </span>
 
-            {/* JOB TITLE */}
+                  <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-300">
+                    JOB ID: {String(currentJobId).slice(-8).toUpperCase()}
+                  </span>
+                </div>
 
-            <div className="min-w-0">
+                <h1 className="max-w-4xl break-words text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  {title}
+                </h1>
 
-              <div className="mb-5 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-bold text-emerald-300">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                  Actively Hiring
-                </span>
+                {/* JOB METADATA */}
 
-                <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-300">
-                  JOB ID: {String(job.id).slice(-8).toUpperCase()}
-                </span>
+                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-4 text-sm text-slate-300">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <Building2
+                      size={17}
+                      className="shrink-0 text-emerald-400"
+                    />
+                    <span className="break-words">
+                      {displayValue(client)}
+                    </span>
+                  </span>
+
+                  <span className="flex min-w-0 items-center gap-2">
+                    <MapPin
+                      size={17}
+                      className="shrink-0 text-emerald-400"
+                    />
+                    <span className="break-words">
+                      {displayValue(job.location)}
+                    </span>
+                  </span>
+
+                  <span className="flex min-w-0 items-center gap-2">
+                    <BriefcaseBusiness
+                      size={17}
+                      className="shrink-0 text-emerald-400"
+                    />
+                    <span className="break-words">
+                      {displayValue(job.workMode)}
+                    </span>
+                  </span>
+
+                  {/* VISA TYPE */}
+
+                  {visaTypes.length > 0 && (
+                    <span className="flex min-w-0 items-center gap-2">
+                      <ShieldCheck
+                        size={17}
+                        className="shrink-0 text-emerald-400"
+                      />
+                      <span className="break-words">
+                        Visa: {visaTypes.join(", ")}
+                      </span>
+                    </span>
+                  )}
+
+                  {/* TAX TERMS */}
+
+                  {taxTerms.length > 0 && (
+                    <span className="flex min-w-0 items-center gap-2">
+                      <FileText
+                        size={17}
+                        className="shrink-0 text-emerald-400"
+                      />
+                      <span className="break-words">
+                        Tax Term: {taxTerms.join(", ")}
+                      </span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <BadgeCheck size={16} className="text-emerald-400" />
+                  <span>Recruitment opportunity powered by TechBy</span>
+                </div>
               </div>
 
-              <h1 className="max-w-4xl break-words text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                {job.title || "Untitled Position"}
-              </h1>
+              {/* RATE AND CONTACT */}
 
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-4 text-sm text-slate-300">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-xl backdrop-blur-md sm:p-6">
+                <div className="flex items-center gap-2 text-slate-400">
+                  <CircleDollarSign
+                    size={17}
+                    className="text-emerald-400"
+                  />
 
-                <span className="flex min-w-0 items-center gap-2">
-                  <Building2 size={17} className="shrink-0 text-emerald-400" />
-                  <span className="break-words">
-                    {displayValue(job.client)}
-                  </span>
-                </span>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.15em]">
+                    Pay Rate
+                  </p>
+                </div>
 
-                <span className="flex min-w-0 items-center gap-2">
-                  <MapPin size={17} className="shrink-0 text-emerald-400" />
-                  <span className="break-words">
-                    {displayValue(job.location)}
-                  </span>
-                </span>
+                <p className="mt-3 break-words text-2xl font-extrabold text-emerald-400 sm:text-3xl">
+                  {displayValue(rate, "Contact Recruiter")}
+                </p>
 
-                <span className="flex min-w-0 items-center gap-2">
-                  <BriefcaseBusiness size={17} className="shrink-0 text-emerald-400" />
-                  <span className="break-words">
-                    {displayValue(job.workMode)}
-                  </span>
-                </span>
-              </div>
+                <p className="mt-2 text-xs leading-5 text-slate-400">
+                  Compensation details for this position.
+                </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                <BadgeCheck size={16} className="text-emerald-400" />
-                <span>Recruitment opportunity powered by TechBy</span>
-              </div>
-            </div>
+                <SubmitToRecruiterButton
+                  email={recruiterEmail}
+                  link={contactLink}
+                  className="mt-5 w-full"
+                />
 
-            {/* RATE AND CONTACT */}
-
-            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-xl backdrop-blur-md sm:p-6">
-
-              <div className="flex items-center gap-2 text-slate-400">
-                <CircleDollarSign size={17} className="text-emerald-400" />
-                <p className="text-[11px] font-bold uppercase tracking-[0.15em]">
-                  Pay Rate
+                <p className="mt-3 text-center text-[10px] leading-5 text-slate-500">
+                  Candidate submissions go directly to the recruiter.
                 </p>
               </div>
-
-              <p className="mt-3 break-words text-2xl font-extrabold text-emerald-400 sm:text-3xl">
-                {displayValue(job.rate, "Contact Recruiter")}
-              </p>
-
-              <p className="mt-2 text-xs leading-5 text-slate-400">
-                Compensation details for this position.
-              </p>
-
-              <a
-                href={contactLink}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/20 transition hover:bg-emerald-400"
-              >
-                Contact Recruiter
-                <Send size={16} />
-              </a>
-
-              <p className="mt-3 text-center text-[10px] leading-5 text-slate-500">
-                Contact the TechBy team for candidate submission details.
-              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* =====================================
-          MAIN CONTENT
-      ===================================== */}
+      {/* MAIN CONTENT */}
 
       <main className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-
         {/* JOB HIGHLIGHTS */}
 
         <section className="mb-8">
@@ -520,27 +628,17 @@ Thank you.`
             <HighlightCard
               icon={CalendarDays}
               label="Posted On"
-              value={job.posted}
+              value={postedDate}
             />
           </div>
         </section>
 
-        {/* ADVERTISEMENT */}
-
-        <div className="mb-8 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:p-4">
-          <AdSlot type="banner" />
-        </div>
-
         {/* MAIN GRID */}
 
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
-
           {/* LEFT COLUMN */}
 
           <div className="min-w-0 space-y-6">
-
-            {/* JOB DESCRIPTION */}
-
             <SectionCard
               icon={FileText}
               title="Job Description"
@@ -549,43 +647,45 @@ Thank you.`
               <TextContent>{description}</TextContent>
             </SectionCard>
 
-            {/* RESPONSIBILITIES */}
-
             {responsibilities && (
               <SectionCard
-                icon={Target}
-                title="Key Responsibilities"
-                subtitle="Primary duties associated with this role"
+                icon={CheckCircle2}
+                title="Responsibilities"
+                subtitle="Key duties associated with this position"
               >
                 <TextContent>{responsibilities}</TextContent>
               </SectionCard>
             )}
 
-            {/* REQUIREMENTS */}
-
             {requirements && (
               <SectionCard
-                icon={CheckCircle2}
-                title="Required Skills & Requirements"
-                subtitle="Technical and role-specific requirements"
+                icon={FileText}
+                title="Requirements"
+                subtitle="What candidates should bring to this role"
               >
                 <TextContent>{requirements}</TextContent>
               </SectionCard>
             )}
 
-            {/* QUALIFICATIONS */}
-
             {qualifications && (
               <SectionCard
-                icon={ShieldCheck}
+                icon={BadgeCheck}
                 title="Qualifications"
-                subtitle="Expected background and qualifications"
+                subtitle="Required qualifications for this position"
               >
                 <TextContent>{qualifications}</TextContent>
               </SectionCard>
             )}
 
-            {/* SKILLS */}
+            {benefits && (
+              <SectionCard
+                icon={Sparkles}
+                title="Benefits"
+                subtitle="Benefits associated with this opportunity"
+              >
+                <TextContent>{benefits}</TextContent>
+              </SectionCard>
+            )}
 
             {skills.length > 0 && (
               <SectionCard
@@ -607,23 +707,10 @@ Thank you.`
               </SectionCard>
             )}
 
-            {/* BENEFITS */}
-
-            {benefits && (
-              <SectionCard
-                icon={CheckCircle2}
-                title="Benefits"
-                subtitle="Additional information about the opportunity"
-              >
-                <TextContent>{benefits}</TextContent>
-              </SectionCard>
-            )}
-
-            {/* MOBILE CONTACT CARD */}
+            {/* CANDIDATE SUBMISSION CTA */}
 
             <div className="overflow-hidden rounded-2xl bg-slate-950 p-5 text-white shadow-lg sm:p-7">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-
                 <div className="min-w-0">
                   <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                     <Users size={13} />
@@ -635,19 +722,16 @@ Thank you.`
                   </h2>
 
                   <p className="mt-2 max-w-lg text-xs leading-6 text-slate-400 sm:text-sm">
-                    Connect with the TechBy team to discuss candidate
-                    submissions and the next steps for this requirement.
+                    Send the candidate's resume and profile details directly
+                    to the recruiter handling this requirement.
                   </p>
                 </div>
 
-                <a
-                  href={contactLink}
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-emerald-400"
-                >
-                  <Mail size={17} />
-                  Contact Team
-                  <ArrowRight size={16} />
-                </a>
+                <SubmitToRecruiterButton
+                  email={recruiterEmail}
+                  link={contactLink}
+                  className="shrink-0 px-5"
+                />
               </div>
             </div>
           </div>
@@ -655,11 +739,9 @@ Thank you.`
           {/* RIGHT SIDEBAR */}
 
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-24">
-
             {/* JOB OVERVIEW */}
 
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-
               <div className="border-b border-slate-100 p-5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
@@ -679,17 +761,16 @@ Thank you.`
               </div>
 
               <div className="space-y-3 p-4 sm:p-5">
-
                 <DetailRow
                   icon={DollarSign}
                   label="Pay Rate"
-                  value={job.rate}
+                  value={rate}
                 />
 
                 <DetailRow
                   icon={Building2}
                   label="Client"
-                  value={job.client}
+                  value={client}
                 />
 
                 <DetailRow
@@ -706,8 +787,26 @@ Thank you.`
 
                 <DetailRow
                   icon={ShieldCheck}
-                  label="Employment / Authorization"
-                  value={job.employment}
+                  label="Employment Type"
+                  value={employment}
+                />
+
+                {/* VISA TYPE */}
+
+                <DetailRow
+                  icon={ShieldCheck}
+                  label="Accepted Visa Types"
+                  value={visaTypes}
+                  fallback="Not specified"
+                />
+
+                {/* TAX TERMS */}
+
+                <DetailRow
+                  icon={FileText}
+                  label="Tax Terms"
+                  value={taxTerms}
+                  fallback="Not specified"
                 />
 
                 <DetailRow
@@ -725,18 +824,19 @@ Thank you.`
                 <DetailRow
                   icon={CalendarCheck}
                   label="Posted Date"
-                  value={job.posted}
+                  value={postedDate}
+                />
+
+                <DetailRow
+                  icon={Mail}
+                  label="Recruiter Work Email"
+                  value={recruiterEmail}
+                  fallback="Recruiter email unavailable"
                 />
               </div>
             </div>
 
-            {/* SIDEBAR ADVERTISEMENT */}
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-              <AdSlot type="square" />
-            </div>
-
-            {/* QUICK CONTACT */}
+            {/* RECRUITER EMAIL CARD */}
 
             <div className="relative overflow-hidden rounded-2xl border border-emerald-100 bg-emerald-50/70 p-5">
               <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-emerald-200/40 blur-3xl" />
@@ -747,21 +847,42 @@ Thank you.`
                 </div>
 
                 <h3 className="mt-4 text-base font-extrabold text-slate-900">
-                  Need More Information?
+                  Submit Candidate to Recruiter
                 </h3>
 
                 <p className="mt-2 text-xs leading-6 text-slate-600">
-                  Have questions about this requirement or candidate
-                  submissions? Contact the TechBy team.
+                  Send candidate resumes and profile details directly to the
+                  recruiter handling this requirement.
                 </p>
 
-                <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-700 transition hover:text-emerald-900"
-                >
-                  {SUPPORT_EMAIL}
-                  <ExternalLink size={14} />
-                </a>
+                {recruiterEmail ? (
+                  <>
+                    <a
+                      href={`mailto:${recruiterEmail}`}
+                      className="mt-4 block break-all text-sm font-bold text-emerald-700 transition hover:text-emerald-900"
+                    >
+                      {recruiterEmail}
+                    </a>
+
+                    <SubmitToRecruiterButton
+                      email={recruiterEmail}
+                      link={contactLink}
+                      className="mt-4 w-full"
+                    />
+
+                    <p className="mt-3 text-[10px] leading-5 text-slate-500">
+                      Please attach the candidate's resume before sending
+                      the email.
+                    </p>
+                  </>
+                ) : (
+                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
+                    <p className="text-xs font-semibold leading-5 text-amber-800">
+                      The recruiter's official work email has not been
+                      provided for this requirement.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -792,19 +913,9 @@ Thank you.`
             </div>
           </aside>
         </div>
-
-        {/* BOTTOM ADVERTISEMENT */}
-
-        <div className="mt-9 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-          <AdSlot type="leaderboard" />
-        </div>
-
       </main>
 
-      {/* =====================================
-          FOOTER
-      ===================================== */}
-<MobileBottomBar/>
+      <MobileBottomBar />
       <Footer />
     </div>
   );

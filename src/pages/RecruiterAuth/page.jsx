@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -17,6 +17,10 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  Globe2,
+  FileCheck2,
+  Sparkles,
+  ChevronRight,
 } from "lucide-react";
 
 import {
@@ -25,41 +29,53 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   signOut,
+  onAuthStateChanged,
 } from "firebase/auth";
 
 import { auth } from "../../../firebase";
+import Footer from "../../components/Footer";
+import Navbar from "../../components/Navbar";
 
-const API_URL = import.meta.env.VITE_API_URL;
-
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60";
+const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 
 // =====================================
-// REUSABLE INPUT COMPONENT
-// Keep outside RecruiterAuth
+// REUSABLE INPUT
 // =====================================
-const Input = ({ label, icon: Icon, loading, ...props }) => (
+const Input = ({
+  label,
+  icon: Icon,
+  loading,
+  required = true,
+  ...props
+}) => (
   <label className="block">
-    <span className="mb-2 block text-sm font-semibold text-slate-700">
+    <span className="mb-2 flex items-center justify-between text-sm font-semibold text-slate-700">
       {label}
+      {!required && (
+        <span className="text-xs font-medium text-slate-400">
+          Optional
+        </span>
+      )}
     </span>
 
     <div className="relative">
-      <Icon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <Icon
+        size={17}
+        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+      />
 
       <input
         {...props}
-        className={inputClass}
-        required
+        required={required}
         disabled={loading}
+        className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-60"
       />
     </div>
   </label>
 );
 
 // =====================================
-// REUSABLE PASSWORD COMPONENT
-// Keep outside RecruiterAuth
+// REUSABLE PASSWORD
 // =====================================
 const Password = ({
   label,
@@ -75,7 +91,10 @@ const Password = ({
     </span>
 
     <div className="relative">
-      <LockKeyhole className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      <LockKeyhole
+        size={17}
+        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+      />
 
       <input
         type={visible ? "text" : "password"}
@@ -83,15 +102,17 @@ const Password = ({
         onChange={onChange}
         required
         disabled={loading}
+        minLength={8}
         placeholder="Enter your password"
-        className={`${inputClass} pr-12`}
+        className="w-full rounded-xl border border-slate-200 bg-white py-3.5 pl-11 pr-12 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 disabled:opacity-60"
       />
 
       <button
         type="button"
         onClick={toggle}
         disabled={loading}
-        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 disabled:opacity-50"
+        aria-label={visible ? "Hide password" : "Show password"}
+        className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700"
       >
         {visible ? <EyeOff size={17} /> : <Eye size={17} />}
       </button>
@@ -100,7 +121,33 @@ const Password = ({
 );
 
 // =====================================
-// MAIN RECRUITER AUTH COMPONENT
+// SUBMIT BUTTON
+// =====================================
+const SubmitButton = ({ loading, children }) => (
+  <button
+    type="submit"
+    disabled={loading}
+    className="group flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
+  >
+    {loading ? (
+      <>
+        <Loader2 size={18} className="animate-spin" />
+        Please wait...
+      </>
+    ) : (
+      <>
+        {children}
+        <ArrowRight
+          size={17}
+          className="transition group-hover:translate-x-1"
+        />
+      </>
+    )}
+  </button>
+);
+
+// =====================================
+// MAIN COMPONENT
 // =====================================
 export default function RecruiterAuth() {
   const navigate = useNavigate();
@@ -110,6 +157,9 @@ export default function RecruiterAuth() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Automatic session verification state
+  const [sessionChecking, setSessionChecking] = useState(true);
+
   const [login, setLogin] = useState({
     email: "",
     password: "",
@@ -117,16 +167,21 @@ export default function RecruiterAuth() {
 
   const [signup, setSignup] = useState({
     name: "",
-    email: "",
+    personalEmail: "",
+    workEmail: "",
     company: "",
     password: "",
     confirmPassword: "",
   });
 
   const [forgotEmail, setForgotEmail] = useState("");
+
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("success");
 
+  // =====================================
+  // PAGE CHANGE
+  // =====================================
   const changePage = (value) => {
     setPage(value);
     setMessage("");
@@ -141,11 +196,19 @@ export default function RecruiterAuth() {
   };
 
   // =====================================
+  // EMAIL VALIDATION
+  // =====================================
+  const isValidEmail = (email) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  // =====================================
   // BACKEND API HELPER
   // =====================================
   const recruiterRequest = async (endpoint, token, options = {}) => {
     if (!API_URL) {
-      throw new Error("API URL is not configured. Check VITE_API_URL.");
+      throw new Error(
+        "API URL is not configured. Please check VITE_API_URL."
+      );
     }
 
     const response = await fetch(
@@ -160,11 +223,17 @@ export default function RecruiterAuth() {
       }
     );
 
-    const data = await response.json();
+    let data = {};
+
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
 
     if (!response.ok) {
       const error = new Error(
-        data.message || "Something went wrong."
+        data.message || "Something went wrong. Please try again."
       );
 
       error.status = response.status;
@@ -177,7 +246,80 @@ export default function RecruiterAuth() {
   };
 
   // =====================================
-  // RECRUITER LOGIN
+  // AUTOMATIC RECRUITER SESSION CHECK
+  // =====================================
+  useEffect(() => {
+    let active = true;
+
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!active) return;
+
+      if (!user) {
+        setSessionChecking(false);
+        return;
+      }
+
+      try {
+        // Get current Firebase ID token.
+        // Firebase refreshes an expired ID token when the
+        // underlying Firebase session is still valid.
+        const token = await user.getIdToken();
+
+        if (!active) return;
+
+        // Verify recruiter profile in MongoDB.
+        const data = await recruiterRequest("/me", token);
+
+        if (!active) return;
+
+        if (data.recruiter?.status === "suspended") {
+          await signOut(auth);
+
+          if (!active) return;
+
+          setSessionChecking(false);
+          showFeedback(
+            "Your recruiter account has been suspended. Please contact support.",
+            "error"
+          );
+
+          return;
+        }
+
+        // Valid recruiter: go directly to dashboard.
+        navigate("/recruiter", { replace: true });
+      } catch (error) {
+        if (!active) return;
+
+        console.error(
+          "Automatic recruiter session verification error:",
+          error
+        );
+
+        // Clear invalid or unauthorized sessions.
+        if (error.status === 401 || error.status === 403) {
+          try {
+            await signOut(auth);
+          } catch (signOutError) {
+            console.error("Session cleanup error:", signOutError);
+          }
+        }
+
+        if (!active) return;
+
+        // Allow user to use login page.
+        setSessionChecking(false);
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [navigate]);
+
+  // =====================================
+  // LOGIN
   // =====================================
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -188,14 +330,22 @@ export default function RecruiterAuth() {
     try {
       const result = await signInWithEmailAndPassword(
         auth,
-        login.email.trim(),
+        login.email.trim().toLowerCase(),
         login.password
       );
 
       const token = await result.user.getIdToken(true);
 
-      // Verify recruiter profile in MongoDB
-      await recruiterRequest("/me", token);
+      // Verify recruiter profile in MongoDB.
+      const data = await recruiterRequest("/me", token);
+
+      if (data.recruiter?.status === "suspended") {
+        await signOut(auth);
+
+        throw new Error(
+          "Your recruiter account has been suspended. Please contact support."
+        );
+      }
 
       showFeedback("Login successful. Redirecting...");
 
@@ -203,19 +353,18 @@ export default function RecruiterAuth() {
     } catch (error) {
       console.error("Recruiter login error:", error);
 
-      // Remove Firebase session if recruiter access is denied
-      if (error.status === 403 || error.status === 401) {
+      if (error.status === 401 || error.status === 403) {
         try {
           await signOut(auth);
         } catch (signOutError) {
-          console.error("Sign out error:", signOutError);
+          console.error(signOutError);
         }
       }
 
       let errorMessage = "Unable to sign in. Please try again.";
 
       if (error.code === "auth/invalid-credential") {
-        errorMessage = "Invalid email or password.";
+        errorMessage = "Invalid personal email or password.";
       } else if (error.code === "auth/user-disabled") {
         errorMessage = "This Firebase account has been disabled.";
       } else if (error.code === "auth/too-many-requests") {
@@ -224,7 +373,7 @@ export default function RecruiterAuth() {
         errorMessage = "Network error. Please check your connection.";
       } else if (error.status === 403) {
         errorMessage =
-          "This account is not registered as a TechBy recruiter. Please create a recruiter account.";
+          "This account is not registered as a TechBy recruiter.";
       } else if (error.status === 401) {
         errorMessage =
           "Your session could not be verified. Please log in again.";
@@ -239,15 +388,31 @@ export default function RecruiterAuth() {
   };
 
   // =====================================
-  // RECRUITER SIGNUP
+  // SIGNUP
   // =====================================
   const handleSignup = async (e) => {
     e.preventDefault();
 
     setMessage("");
 
+    const personalEmail = signup.personalEmail.trim().toLowerCase();
+    const workEmail = signup.workEmail.trim().toLowerCase();
+
     if (signup.name.trim().length < 2) {
       showFeedback("Please enter your full name.", "error");
+      return;
+    }
+
+    if (!isValidEmail(personalEmail)) {
+      showFeedback("Please enter a valid personal email.", "error");
+      return;
+    }
+
+    if (workEmail && !isValidEmail(workEmail)) {
+      showFeedback(
+        "Please enter a valid official work email.",
+        "error"
+      );
       return;
     }
 
@@ -271,15 +436,16 @@ export default function RecruiterAuth() {
 
     setLoading(true);
 
+    let firebaseUser = null;
+
     try {
-      // Create Firebase account
       const result = await createUserWithEmailAndPassword(
         auth,
-        signup.email.trim(),
+        personalEmail,
         signup.password
       );
 
-      const firebaseUser = result.user;
+      firebaseUser = result.user;
 
       await updateProfile(firebaseUser, {
         displayName: signup.name.trim(),
@@ -287,11 +453,11 @@ export default function RecruiterAuth() {
 
       const token = await firebaseUser.getIdToken(true);
 
-      // Create recruiter profile in MongoDB
       await recruiterRequest("/register", token, {
         method: "POST",
         body: JSON.stringify({
           name: signup.name.trim(),
+          workEmail,
           companyName: signup.company.trim(),
           jobTitle: "US IT Recruiter",
         }),
@@ -303,9 +469,17 @@ export default function RecruiterAuth() {
     } catch (error) {
       console.error("Recruiter signup error:", error);
 
+      if (firebaseUser) {
+        try {
+          await signOut(auth);
+        } catch (signOutError) {
+          console.error("Sign out error:", signOutError);
+        }
+      }
+
       if (error.code === "auth/email-already-in-use") {
         showFeedback(
-          "This email is already registered. Please sign in.",
+          "This personal email is already registered. Please sign in.",
           "error"
         );
       } else if (error.code === "auth/weak-password") {
@@ -317,8 +491,7 @@ export default function RecruiterAuth() {
         showFeedback("Please enter a valid email address.", "error");
       } else {
         showFeedback(
-          error.message ||
-            "Account creation failed. Please try again.",
+          error.message || "Account creation failed. Please try again.",
           "error"
         );
       }
@@ -333,13 +506,19 @@ export default function RecruiterAuth() {
   const handleForgot = async (e) => {
     e.preventDefault();
 
-    setLoading(true);
     setMessage("");
+
+    if (!isValidEmail(forgotEmail)) {
+      showFeedback("Please enter a valid personal email.", "error");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       await sendPasswordResetEmail(
         auth,
-        forgotEmail.trim()
+        forgotEmail.trim().toLowerCase()
       );
 
       showFeedback(
@@ -348,8 +527,7 @@ export default function RecruiterAuth() {
     } catch (error) {
       console.error("Password reset error:", error);
 
-      let errorMessage =
-        "Unable to send reset email. Please try again.";
+      let errorMessage = "Unable to send reset email. Please try again.";
 
       if (error.code === "auth/invalid-email") {
         errorMessage = "Please enter a valid email address.";
@@ -366,386 +544,572 @@ export default function RecruiterAuth() {
   };
 
   // =====================================
-  // SUBMIT BUTTON
+  // SESSION LOADING SCREEN
   // =====================================
-  const SubmitButton = ({ children }) => (
-    <button
-      type="submit"
-      disabled={loading}
-      className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
-    >
-      {loading ? (
-        <>
-          <Loader2 size={18} className="animate-spin" />
-          Please wait...
-        </>
-      ) : (
-        <>
-          {children}
-          <ArrowRight size={17} />
-        </>
-      )}
-    </button>
-  );
+  if (sessionChecking) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#f7faf9]">
+        <Navbar />
 
-  return (
-    <div className="min-h-screen bg-[#f4f7f6] px-4 py-8 sm:px-6">
-      <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-6xl items-center justify-center">
-
-        <div className="grid w-full overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 lg:grid-cols-2">
-
-          {/* LEFT BRAND SECTION */}
-          <div className="relative hidden overflow-hidden bg-[#102b26] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-            <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-white/10" />
-            <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border border-white/10" />
-            <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
-
-            <div className="relative z-10">
-              <a href="/" className="flex items-center gap-3">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-400 text-[#102b26]">
-                  <BriefcaseBusiness size={25} />
-                </div>
-
-                <span className="text-2xl font-extrabold tracking-tight">
-                  TechBy<span className="text-emerald-400">.</span>
-                </span>
-              </a>
-
-              <div className="mt-24">
-                <p className="mb-4 text-xs font-bold uppercase tracking-[3px] text-emerald-400">
-                  TechBy Recruit
-                </p>
-
-                <h1 className="max-w-md text-5xl font-bold leading-tight">
-                  Recruitment management,{" "}
-                  <span className="text-emerald-400">
-                    made simpler.
-                  </span>
-                </h1>
-
-                <p className="mt-6 max-w-md text-base leading-7 text-slate-300">
-                  Manage your job requirements, candidate submissions
-                  and vendor relationships from one professional workspace.
-                </p>
-              </div>
+        <main className="flex flex-1 items-center justify-center px-5 pt-24">
+          <div className="text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50">
+              <Loader2
+                size={28}
+                className="animate-spin text-emerald-600"
+              />
             </div>
 
-            <div className="relative z-10 space-y-6">
-              {[
-                {
-                  icon: BriefcaseBusiness,
-                  title: "Manage Requirements",
-                  desc: "Organize and monitor your active job openings.",
-                },
-                {
-                  icon: Users,
-                  title: "Vendor Collaboration",
-                  desc: "Coordinate with vendors and track submissions.",
-                },
-                {
-                  icon: ShieldCheck,
-                  title: "Secure Workspace",
-                  desc: "Keep your recruitment workflow organized.",
-                },
-              ].map((item) => (
-                <div key={item.title} className="flex items-center gap-4">
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10 text-emerald-400">
-                    <item.icon size={20} />
+            <h2 className="mt-5 text-lg font-bold text-slate-900">
+              Checking your session
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Please wait while we verify your recruiter account.
+            </p>
+          </div>
+        </main>
+
+        <Footer />
+      </div>
+    );
+  }
+
+  // =====================================
+  // MAIN PAGE
+  // =====================================
+  return (
+    <div className="min-h-screen bg-[#f7faf9] text-slate-800">
+
+      <Navbar />
+
+      <main className="relative overflow-hidden">
+
+        {/* BACKGROUND DECORATION */}
+        <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-emerald-100/60 blur-3xl" />
+        <div className="pointer-events-none absolute -right-40 bottom-10 h-96 w-96 rounded-full bg-teal-100/50 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:px-10 lg:py-16">
+
+          {/* BREADCRUMB */}
+          <div className="mb-8 flex items-center gap-2 text-xs font-medium text-slate-400">
+            <a href="/" className="transition hover:text-emerald-700">
+              Home
+            </a>
+
+            <ChevronRight size={13} />
+
+            <span className="text-slate-600">Recruiter Portal</span>
+
+            <ChevronRight size={13} />
+
+            <span className="font-semibold text-emerald-700">
+              {page === "login"
+                ? "Sign In"
+                : page === "signup"
+                ? "Create Account"
+                : "Password Recovery"}
+            </span>
+          </div>
+
+          <div className="grid items-stretch gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+
+            {/* LEFT INFORMATION PANEL */}
+            <section className="relative hidden min-h-[700px] overflow-hidden rounded-[30px] bg-[#102b26] p-10 text-white shadow-2xl shadow-emerald-950/10 lg:flex lg:flex-col lg:justify-between xl:p-14">
+
+              <div className="pointer-events-none absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full border border-white/[0.08]" />
+              <div className="pointer-events-none absolute -right-24 -top-24 h-[340px] w-[340px] rounded-full border border-white/[0.08]" />
+              <div className="pointer-events-none absolute -bottom-40 -left-32 h-[450px] w-[450px] rounded-full bg-emerald-500/10 blur-3xl" />
+
+              <div className="relative z-10">
+
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-[2px] text-emerald-300">
+                  <Sparkles size={14} />
+                  Built for Recruiters
+                </div>
+
+                <div className="mt-12 max-w-xl">
+                  <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight xl:text-5xl">
+                    Your recruitment workflow,
+                    <span className="mt-2 block text-emerald-400">
+                      all in one place.
+                    </span>
+                  </h1>
+
+                  <p className="mt-6 max-w-lg text-base leading-8 text-slate-300">
+                    Welcome to TechBy Recruit. Manage job requirements,
+                    track candidate submissions and collaborate with
+                    vendors through one organized workspace.
+                  </p>
+                </div>
+
+                <div className="mt-12 space-y-4">
+
+                  <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:bg-white/[0.09]">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
+                      <BriefcaseBusiness size={22} />
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-bold">
+                        Job Requirement Management
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-slate-400">
+                        Organize your openings and track requirement progress.
+                      </p>
+                    </div>
+
+                    <ArrowRight className="ml-auto text-slate-500" size={17} />
+                  </div>
+
+                  <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:bg-white/[0.09]">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
+                      <Users size={22} />
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-bold">
+                        Candidate & Vendor Tracking
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-slate-400">
+                        Keep submissions and vendor coordination organized.
+                      </p>
+                    </div>
+
+                    <ArrowRight className="ml-auto text-slate-500" size={17} />
+                  </div>
+
+                  <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:bg-white/[0.09]">
+                    <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
+                      <FileCheck2 size={22} />
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-bold">
+                        Submission Status Updates
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-slate-400">
+                        Follow candidate progress through each hiring stage.
+                      </p>
+                    </div>
+
+                    <ArrowRight className="ml-auto text-slate-500" size={17} />
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative z-10 mt-12 border-t border-white/10 pt-7">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-emerald-300">
+                    <ShieldCheck size={20} />
                   </div>
 
                   <div>
-                    <p className="font-semibold">{item.title}</p>
-                    <p className="mt-1 text-sm text-slate-400">
-                      {item.desc}
+                    <p className="text-sm font-bold">
+                      Secure Recruiter Workspace
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Your account access is protected with secure authentication.
                     </p>
                   </div>
                 </div>
-              ))}
 
-              <p className="pt-5 text-xs text-slate-500">
-                © {new Date().getFullYear()} TechBy. All rights reserved.
-              </p>
-            </div>
-          </div>
-
-          {/* RIGHT FORM SECTION */}
-          <div className="flex items-center justify-center px-6 py-10 sm:px-12 lg:px-14">
-            <div className="w-full max-w-md">
-
-              {/* MOBILE BRAND */}
-              <div className="mb-10 flex items-center gap-3 lg:hidden">
-                <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#102b26] text-emerald-400">
-                  <BriefcaseBusiness size={21} />
-                </div>
-
-                <span className="text-xl font-extrabold text-slate-900">
-                  TechBy<span className="text-emerald-600">.</span>
-                </span>
+                <p className="mt-7 text-xs text-slate-500">
+                  © {new Date().getFullYear()} TechBy. All rights reserved.
+                </p>
               </div>
+            </section>
 
-              {/* LOGIN */}
-              {page === "login" && (
-                <>
-                  <div className="mb-8">
-                    <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-                      RECRUITER WORKSPACE
-                    </span>
+            {/* RIGHT AUTHENTICATION PANEL */}
+            <section
+              id="auth"
+              className="flex min-w-0 items-center justify-center rounded-[28px] border border-slate-200/80 bg-white px-5 py-9 shadow-xl shadow-slate-900/[0.04] sm:px-10 sm:py-12 xl:px-14"
+            >
+              <div className="w-full max-w-md">
 
-                    <h2 className="mt-5 text-3xl font-bold tracking-tight text-slate-900">
-                      Welcome back
-                    </h2>
-
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      Sign in to access your recruiter dashboard.
-                    </p>
+                {/* MOBILE BRAND */}
+                <div className="mb-9 flex items-center gap-3 lg:hidden">
+                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#102b26] text-emerald-400">
+                    <BriefcaseBusiness size={22} />
                   </div>
 
-                  <form onSubmit={handleLogin} className="space-y-5">
-                    <Input
-                      label="Work Email"
-                      icon={Mail}
-                      loading={loading}
-                      type="email"
-                      placeholder="you@company.com"
-                      value={login.email}
-                      onChange={(e) =>
-                        setLogin({ ...login, email: e.target.value })
-                      }
-                    />
+                  <div>
+                    <span className="text-xl font-extrabold text-slate-900">
+                      TechBy<span className="text-emerald-600">.</span>
+                    </span>
+                    <p className="text-[10px] font-semibold uppercase tracking-[2px] text-slate-400">
+                      Recruit Workspace
+                    </p>
+                  </div>
+                </div>
 
-                    <Password
-                      label="Password"
-                      value={login.password}
-                      onChange={(e) =>
-                        setLogin({ ...login, password: e.target.value })
-                      }
-                      visible={showPassword}
-                      toggle={() => setShowPassword(!showPassword)}
-                      loading={loading}
-                    />
+                {/* LOGIN */}
+                {page === "login" && (
+                  <>
+                    <div className="mb-8">
+                      <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        RECRUITER WORKSPACE
+                      </div>
 
-                    <div className="flex justify-end">
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => changePage("forgot")}
-                        className="text-sm font-semibold text-emerald-700 hover:text-emerald-800"
-                      >
-                        Forgot password?
-                      </button>
+                      <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+                        Welcome back
+                      </h2>
+
+                      <p className="mt-3 text-sm leading-6 text-slate-500">
+                        Sign in to access your recruiter dashboard and
+                        manage your recruitment activities.
+                      </p>
                     </div>
 
-                    <SubmitButton>Sign In</SubmitButton>
-                  </form>
+                    <form onSubmit={handleLogin} className="space-y-5">
+                      <Input
+                        label="Personal Email"
+                        icon={Mail}
+                        loading={loading}
+                        type="email"
+                        autoComplete="username"
+                        placeholder="yourname@gmail.com"
+                        value={login.email}
+                        onChange={(e) =>
+                          setLogin({ ...login, email: e.target.value })
+                        }
+                      />
 
-                  <div className="mt-8 border-t border-slate-100 pt-6 text-center">
-                    <p className="text-sm text-slate-500">
-                      Don't have a recruiter account?{" "}
+                      <Password
+                        label="Password"
+                        value={login.password}
+                        onChange={(e) =>
+                          setLogin({ ...login, password: e.target.value })
+                        }
+                        visible={showPassword}
+                        toggle={() => setShowPassword(!showPassword)}
+                        loading={loading}
+                      />
+
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => {
+                            setForgotEmail(login.email);
+                            changePage("forgot");
+                          }}
+                          className="text-sm font-semibold text-emerald-700 transition hover:text-emerald-800 hover:underline"
+                        >
+                          Forgot password?
+                        </button>
+                      </div>
+
+                      <SubmitButton loading={loading}>
+                        Sign In to Workspace
+                      </SubmitButton>
+                    </form>
+
+                    <div className="my-8 flex items-center gap-4">
+                      <div className="h-px flex-1 bg-slate-100" />
+                      <span className="text-xs font-medium text-slate-400">
+                        NEW TO TECHBY?
+                      </span>
+                      <div className="h-px flex-1 bg-slate-100" />
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => changePage("signup")}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3.5 text-sm font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700"
+                    >
+                      Create Recruiter Account
+                      <ArrowRight size={16} />
+                    </button>
+
+                    <p className="mt-5 text-center text-xs leading-5 text-slate-400">
+                      Use your registered personal email to sign in.
+                    </p>
+                  </>
+                )}
+
+                {/* SIGNUP */}
+                {page === "signup" && (
+                  <>
+                    <div className="mb-7">
                       <button
                         type="button"
                         disabled={loading}
-                        onClick={() => changePage("signup")}
+                        onClick={() => changePage("login")}
+                        className="mb-7 flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700"
+                      >
+                        <ArrowLeft size={16} />
+                        Back to sign in
+                      </button>
+
+                      <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+                        <Sparkles size={13} />
+                        JOIN TECHBY RECRUIT
+                      </div>
+
+                      <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                        Create your account
+                      </h2>
+
+                      <p className="mt-2 text-sm leading-6 text-slate-500">
+                        Set up your recruiter profile to get started.
+                      </p>
+                    </div>
+
+                    <form onSubmit={handleSignup} className="space-y-4">
+                      <Input
+                        label="Full Name"
+                        icon={UserRound}
+                        loading={loading}
+                        type="text"
+                        autoComplete="name"
+                        placeholder="Enter your full name"
+                        value={signup.name}
+                        onChange={(e) =>
+                          setSignup({ ...signup, name: e.target.value })
+                        }
+                      />
+
+                      <Input
+                        label="Personal Email (Login Email)"
+                        icon={Mail}
+                        loading={loading}
+                        type="email"
+                        autoComplete="email"
+                        placeholder="yourname@gmail.com"
+                        value={signup.personalEmail}
+                        onChange={(e) =>
+                          setSignup({
+                            ...signup,
+                            personalEmail: e.target.value,
+                          })
+                        }
+                      />
+
+                      <Input
+                        label="Official Work Email"
+                        icon={Mail}
+                        loading={loading}
+                        required={false}
+                        type="email"
+                        autoComplete="email"
+                        placeholder="you@company.com"
+                        value={signup.workEmail}
+                        onChange={(e) =>
+                          setSignup({
+                            ...signup,
+                            workEmail: e.target.value,
+                          })
+                        }
+                      />
+
+                      <Input
+                        label="Company Name"
+                        icon={Building2}
+                        loading={loading}
+                        type="text"
+                        autoComplete="organization"
+                        placeholder="Enter staffing company name"
+                        value={signup.company}
+                        onChange={(e) =>
+                          setSignup({ ...signup, company: e.target.value })
+                        }
+                      />
+
+                      <Password
+                        label="Create Password"
+                        value={signup.password}
+                        onChange={(e) =>
+                          setSignup({ ...signup, password: e.target.value })
+                        }
+                        visible={showPassword}
+                        toggle={() => setShowPassword(!showPassword)}
+                        loading={loading}
+                      />
+
+                      <Password
+                        label="Confirm Password"
+                        value={signup.confirmPassword}
+                        onChange={(e) =>
+                          setSignup({
+                            ...signup,
+                            confirmPassword: e.target.value,
+                          })
+                        }
+                        visible={showConfirm}
+                        toggle={() => setShowConfirm(!showConfirm)}
+                        loading={loading}
+                      />
+
+                      <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
+                        <div className="flex items-start gap-2.5">
+                          <ShieldCheck
+                            size={17}
+                            className="mt-0.5 shrink-0 text-emerald-600"
+                          />
+
+                          <p className="text-xs leading-5 text-slate-500">
+                            Your personal email is used for login and
+                            password recovery. Your official work email
+                            is optional and used for professional
+                            communication.
+                          </p>
+                        </div>
+                      </div>
+
+                      <SubmitButton loading={loading}>
+                        Create Recruiter Account
+                      </SubmitButton>
+                    </form>
+
+                    <p className="mt-6 text-center text-sm text-slate-500">
+                      Already have an account?{" "}
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => changePage("login")}
                         className="font-bold text-emerald-700 hover:underline"
                       >
-                        Create account
+                        Sign in
                       </button>
                     </p>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
 
-              {/* CREATE ACCOUNT */}
-              {page === "signup" && (
-                <>
-                  <div className="mb-7">
+                {/* FORGOT PASSWORD */}
+                {page === "forgot" && (
+                  <>
                     <button
                       type="button"
                       disabled={loading}
                       onClick={() => changePage("login")}
-                      className="mb-6 flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-900"
+                      className="mb-9 flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-emerald-700"
                     >
-                      <ArrowLeft size={16} /> Back to login
+                      <ArrowLeft size={16} />
+                      Back to sign in
                     </button>
 
-                    <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
-                      JOIN TECHBY RECRUIT
-                    </span>
+                    <div className="mb-8">
+                      <div className="mb-6 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+                        <LockKeyhole size={25} />
+                      </div>
 
-                    <h2 className="mt-5 text-3xl font-bold text-slate-900">
-                      Create account
-                    </h2>
+                      <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                        Reset your password
+                      </h2>
 
-                    <p className="mt-2 text-sm text-slate-500">
-                      Create your recruiter workspace.
-                    </p>
-                  </div>
-
-                  <form onSubmit={handleSignup} className="space-y-4">
-                    <Input
-                      label="Full Name"
-                      icon={UserRound}
-                      loading={loading}
-                      type="text"
-                      placeholder="Enter your full name"
-                      value={signup.name}
-                      onChange={(e) =>
-                        setSignup({ ...signup, name: e.target.value })
-                      }
-                    />
-
-                    <Input
-                      label="Work Email"
-                      icon={Mail}
-                      loading={loading}
-                      type="email"
-                      placeholder="you@company.com"
-                      value={signup.email}
-                      onChange={(e) =>
-                        setSignup({ ...signup, email: e.target.value })
-                      }
-                    />
-
-                    <Input
-                      label="Company Name"
-                      icon={Building2}
-                      loading={loading}
-                      type="text"
-                      placeholder="Enter staffing company name"
-                      value={signup.company}
-                      onChange={(e) =>
-                        setSignup({ ...signup, company: e.target.value })
-                      }
-                    />
-
-                    <Password
-                      label="Create Password"
-                      value={signup.password}
-                      onChange={(e) =>
-                        setSignup({ ...signup, password: e.target.value })
-                      }
-                      visible={showPassword}
-                      toggle={() => setShowPassword(!showPassword)}
-                      loading={loading}
-                    />
-
-                    <Password
-                      label="Confirm Password"
-                      value={signup.confirmPassword}
-                      onChange={(e) =>
-                        setSignup({
-                          ...signup,
-                          confirmPassword: e.target.value,
-                        })
-                      }
-                      visible={showConfirm}
-                      toggle={() => setShowConfirm(!showConfirm)}
-                      loading={loading}
-                    />
-
-                    <p className="text-xs leading-5 text-slate-400">
-                      Use at least 8 characters. Your recruiter workspace
-                      will be available immediately after registration.
-                    </p>
-
-                    <SubmitButton>
-                      Create Recruiter Account
-                    </SubmitButton>
-                  </form>
-
-                  <div className="mt-6 text-center text-sm text-slate-500">
-                    Already registered?{" "}
-                    <button
-                      type="button"
-                      disabled={loading}
-                      onClick={() => changePage("login")}
-                      className="font-bold text-emerald-700 hover:underline"
-                    >
-                      Sign in
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {/* FORGOT PASSWORD */}
-              {page === "forgot" && (
-                <>
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => changePage("login")}
-                    className="mb-8 flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-900"
-                  >
-                    <ArrowLeft size={16} /> Back to login
-                  </button>
-
-                  <div className="mb-8">
-                    <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
-                      <LockKeyhole size={25} />
+                      <p className="mt-3 text-sm leading-6 text-slate-500">
+                        Enter the personal email associated with your
+                        TechBy recruiter account. We will send you a
+                        password reset link.
+                      </p>
                     </div>
 
-                    <h2 className="text-3xl font-bold text-slate-900">
-                      Forgot password?
-                    </h2>
+                    <form onSubmit={handleForgot} className="space-y-5">
+                      <Input
+                        label="Registered Personal Email"
+                        icon={Mail}
+                        loading={loading}
+                        type="email"
+                        autoComplete="email"
+                        placeholder="yourname@gmail.com"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                      />
 
-                    <p className="mt-3 text-sm leading-6 text-slate-500">
-                      Enter your registered work email. We'll send you
-                      a password reset link.
+                      <SubmitButton loading={loading}>
+                        Send Password Reset Link
+                      </SubmitButton>
+                    </form>
+
+                    <p className="mt-6 text-center text-xs leading-5 text-slate-400">
+                      For security, we do not disclose whether an email
+                      address is registered.
                     </p>
+                  </>
+                )}
+
+                {/* FEEDBACK MESSAGE */}
+                {message && (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    className={`mt-6 flex items-start gap-3 rounded-xl border p-4 text-sm leading-6 ${
+                      messageType === "error"
+                        ? "border-red-200 bg-red-50 text-red-700"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    }`}
+                  >
+                    {messageType === "error" ? (
+                      <AlertCircle
+                        size={18}
+                        className="mt-0.5 shrink-0"
+                      />
+                    ) : (
+                      <CheckCircle2
+                        size={18}
+                        className="mt-0.5 shrink-0"
+                      />
+                    )}
+
+                    <span>{message}</span>
+                  </div>
+                )}
+
+                {/* SECURITY NOTE */}
+                <div className="mt-9 border-t border-slate-100 pt-6">
+                  <div className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-500">
+                    <ShieldCheck size={16} className="text-emerald-600" />
+                    Secure Recruiter Authentication
                   </div>
 
-                  <form onSubmit={handleForgot} className="space-y-5">
-                    <Input
-                      label="Registered Work Email"
-                      icon={Mail}
-                      loading={loading}
-                      type="email"
-                      placeholder="you@company.com"
-                      value={forgotEmail}
-                      onChange={(e) => setForgotEmail(e.target.value)}
-                    />
-
-                    <SubmitButton>Send Reset Link</SubmitButton>
-                  </form>
-                </>
-              )}
-
-              {/* FEEDBACK */}
-              {message && (
-                <div
-                  className={`mt-5 flex items-start gap-2 rounded-xl border p-3 text-sm ${
-                    messageType === "error"
-                      ? "border-red-200 bg-red-50 text-red-700"
-                      : "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  }`}
-                >
-                  {messageType === "error" ? (
-                    <AlertCircle
-                      size={17}
-                      className="mt-0.5 shrink-0"
-                    />
-                  ) : (
-                    <CheckCircle2
-                      size={17}
-                      className="mt-0.5 shrink-0"
-                    />
-                  )}
-
-                  <span>{message}</span>
+                  <p className="mt-3 text-center text-xs leading-5 text-slate-400">
+                    Your account is protected through Firebase
+                    Authentication.
+                  </p>
                 </div>
-              )}
-
-              <div className="mt-9 flex items-center justify-center gap-2 text-xs text-slate-400">
-                <ShieldCheck size={15} />
-                Secure Recruiter Access
               </div>
+            </section>
+          </div>
 
-              <p className="mt-4 text-center text-xs text-slate-400">
-                By continuing, you agree to TechBy's Terms & Privacy Policy.
-              </p>
+          {/* MOBILE FEATURE STRIP */}
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:hidden">
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+              <BriefcaseBusiness
+                size={19}
+                className="shrink-0 text-emerald-600"
+              />
+              <span className="text-xs font-semibold text-slate-700">
+                Manage Requirements
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+              <Users
+                size={19}
+                className="shrink-0 text-emerald-600"
+              />
+              <span className="text-xs font-semibold text-slate-700">
+                Track Submissions
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+              <ShieldCheck
+                size={19}
+                className="shrink-0 text-emerald-600"
+              />
+              <span className="text-xs font-semibold text-slate-700">
+                Secure Workspace
+              </span>
             </div>
           </div>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }
