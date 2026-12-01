@@ -466,7 +466,7 @@ Thank you.`
 
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[28px] bg-[#081B17] shadow-2xl sm:rounded-[36px] lg:rounded-[48px]">
           <div className="relative px-4 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
-            <div className="mt-6 grid items-end gap-8 lg:grid-cols-[minmax(0,1fr)_290px]">
+           <div className="mt-0 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_290px]">
               {/* JOB TITLE */}
 
               <div className="min-w-0">
@@ -915,7 +915,7 @@ Thank you.`
         </div>
       </main>
 
-      <MobileBottomBar />
+      {/* <MobileBottomBar /> */}
       <Footer />
     </div>
   );

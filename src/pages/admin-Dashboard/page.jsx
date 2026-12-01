@@ -19,6 +19,7 @@ import PostJob from "../PostJob/page";
 import AdminApplications from "../../components/AdminApplications";
 import AdminCreateInterview from "../../components/AdminCreateInterview";
 import AdminCreateNews from "../../components/AdminCreateNews";
+import IndependentJobPosting from "../../dashboard/components/IndependentJobPosting";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -100,49 +101,7 @@ const AdminDashboard = () => {
       case "Dashboard":
         return (
           <div>
-            <h2 className="text-2xl font-bold text-gray-800">
-              Dashboard
-            </h2>
-
-            <p className="text-gray-500 mt-2">
-              Welcome to your admin dashboard.
-            </p>
-
-            {/* Dashboard cards */}
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-
-              <div className="bg-white rounded-2xl shadow p-6">
-                <p className="text-gray-500">
-                  Total Jobs
-                </p>
-
-                <h3 className="text-3xl font-bold text-gray-800 mt-2">
-                  0
-                </h3>
-              </div>
-
-              <div className="bg-white rounded-2xl shadow p-6">
-                <p className="text-gray-500">
-                  Applications
-                </p>
-
-                <h3 className="text-3xl font-bold text-gray-800 mt-2">
-                  0
-                </h3>
-              </div>
-
-              <div className="bg-white rounded-2xl shadow p-6">
-                <p className="text-gray-500">
-                  Interviews
-                </p>
-
-                <h3 className="text-3xl font-bold text-gray-800 mt-2">
-                  0
-                </h3>
-              </div>
-
-            </div>
+          <IndependentJobPosting />
           </div>
         );
 

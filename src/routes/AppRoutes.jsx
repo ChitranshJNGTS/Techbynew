@@ -127,6 +127,7 @@ import HelpSupport from "../dashboard/components/HelpSupport";
 import VendorPortal from "../pages/VenderPortal/page";
 import VendorJobDetails from "../pages/VenderPortal/VendorTracker";
 import RecruiterAllJobs from "../components/RecruiterAllJobs";
+import AdminSessionGuard from "../utils/AdminSessionGuard";
 
 export default function AppRoutes() {
   return (
@@ -167,12 +168,11 @@ export default function AppRoutes() {
 
       {/* ADMIN ROUTES */}
 
-      <Route element={<AdminProtectedRoute />}>
-        <Route
-          path="/admin/dashboard"
-          element={<AdminDashboard />}
-        />
-      </Route>
+     <Route path="/admin/login" element={<AdminLogin />} />
+
+<Route element={<AdminSessionGuard />}>
+  <Route path="/admin/dashboard" element={<AdminDashboard />} />
+</Route>
 
       {/* RECRUITER ROUTES */}
 

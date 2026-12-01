@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -19,8 +20,6 @@ import {
   Building2,
   RefreshCw,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   X,
   AlertCircle,
   LoaderCircle,
@@ -36,7 +35,7 @@ import Navbar from "./Navbar";
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 const API_URL = `${API_BASE_URL}/recruiter/jobs`;
 
-const JOBS_PER_PAGE = 10;
+const JOBS_PER_LOAD = 5;
 
 // FORMAT DATE
 const formatDate = (date) => {
@@ -314,91 +313,6 @@ const JobCard = ({ job, onClick }) => {
   );
 };
 
-// PAGINATION
-const Pagination = ({
-  currentPage,
-  totalPages,
-  onPageChange,
-}) => {
-  if (totalPages <= 1) return null;
-
-  const getVisiblePages = () => {
-    const pages = [];
-
-    for (let page = 1; page <= totalPages; page++) {
-      if (
-        page === 1 ||
-        page === totalPages ||
-        Math.abs(page - currentPage) <= 1
-      ) {
-        pages.push(page);
-      }
-    }
-
-    return pages;
-  };
-
-  const visiblePages = getVisiblePages();
-
-  return (
-    <div className="mt-5 flex min-w-0 flex-col items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 sm:flex-row">
-      <p className="text-center text-xs font-medium text-slate-500 sm:text-left">
-        Page{" "}
-        <span className="font-bold text-slate-900">{currentPage}</span>{" "}
-        of{" "}
-        <span className="font-bold text-slate-900">{totalPages}</span>
-      </p>
-
-      <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5">
-        <button
-          type="button"
-          disabled={currentPage === 1}
-          onClick={() => onPageChange(currentPage - 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ChevronLeft size={14} />
-          Previous
-        </button>
-
-        {visiblePages.map((page, index) => {
-          const previousPage = visiblePages[index - 1];
-
-          return (
-            <React.Fragment key={page}>
-              {previousPage && page - previousPage > 1 && (
-                <span className="px-1 text-sm text-slate-400">...</span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => onPageChange(page)}
-                aria-current={currentPage === page ? "page" : undefined}
-                className={`h-8 min-w-8 rounded-lg px-2.5 text-xs font-extrabold transition ${
-                  currentPage === page
-                    ? "bg-emerald-600 text-white shadow-md shadow-emerald-100"
-                    : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50"
-                }`}
-              >
-                {page}
-              </button>
-            </React.Fragment>
-          );
-        })}
-
-        <button
-          type="button"
-          disabled={currentPage === totalPages}
-          onClick={() => onPageChange(currentPage + 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-2 text-xs font-bold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Next
-          <ChevronRight size={14} />
-        </button>
-      </div>
-    </div>
-  );
-};
-
 // MAIN PAGE
 export default function RecruiterAllJobs() {
   const navigate = useNavigate();
@@ -419,7 +333,8 @@ export default function RecruiterAllJobs() {
   const [experience, setExperience] = useState("");
 
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [visibleJobsCount, setVisibleJobsCount] = useState(JOBS_PER_LOAD);
+  const loadMoreRef = useRef(null);
 
   // SYNC SEARCH WITH URL
   useEffect(() => {
@@ -468,6 +383,7 @@ export default function RecruiterAllJobs() {
       }
 
       setJobs(allJobs);
+      setVisibleJobsCount(JOBS_PER_LOAD);
     } catch (err) {
       console.error("Fetch jobs error:", err);
       setError(err.message || "Unable to connect to the server.");
@@ -561,44 +477,51 @@ export default function RecruiterAllJobs() {
     });
   }, [jobs, search, state, city, workMode, experience, posted]);
 
-  // PAGINATION
-  const totalPages = Math.ceil(filteredJobs.length / JOBS_PER_PAGE);
-
+  // SHOW JOBS IN BATCHES OF 5
   const paginatedJobs = useMemo(() => {
-    const startIndex = (currentPage - 1) * JOBS_PER_PAGE;
+    return filteredJobs.slice(0, visibleJobsCount);
+  }, [filteredJobs, visibleJobsCount]);
 
-    return filteredJobs.slice(
-      startIndex,
-      startIndex + JOBS_PER_PAGE
-    );
-  }, [filteredJobs, currentPage]);
+  const startJob = filteredJobs.length > 0 ? 1 : 0;
+  const endJob = Math.min(visibleJobsCount, filteredJobs.length);
 
-  const startJob =
-    filteredJobs.length === 0
-      ? 0
-      : (currentPage - 1) * JOBS_PER_PAGE + 1;
-
-  const endJob = Math.min(
-    currentPage * JOBS_PER_PAGE,
-    filteredJobs.length
-  );
-
-  // RESET PAGE WHEN FILTERS CHANGE
+  // RESET VISIBLE JOBS WHEN SEARCH OR FILTERS CHANGE
   useEffect(() => {
-    setCurrentPage(1);
+    setVisibleJobsCount(JOBS_PER_LOAD);
   }, [search, posted, state, city, workMode, experience]);
 
-  // CHANGE PAGE
-  const changePage = (page) => {
-    if (page < 1 || page > totalPages) return;
+  // AUTOMATICALLY LOAD THE NEXT 5 JOBS WHEN THE USER SCROLLS NEAR THE END
+  useEffect(() => {
+    const target = loadMoreRef.current;
 
-    setCurrentPage(page);
+    if (
+      !target ||
+      loading ||
+      error ||
+      visibleJobsCount >= filteredJobs.length
+    ) {
+      return;
+    }
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisibleJobsCount((currentCount) =>
+            Math.min(currentCount + JOBS_PER_LOAD, filteredJobs.length)
+          );
+        }
+      },
+      {
+        root: null,
+        rootMargin: "200px",
+        threshold: 0,
+      }
+    );
+
+    observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [loading, error, visibleJobsCount, filteredJobs.length]);
 
   // SEARCH SUBMIT
   const handleSearch = (event) => {
@@ -633,7 +556,7 @@ export default function RecruiterAllJobs() {
     setWorkMode("All");
     setExperience("");
     setSearch("");
-    setCurrentPage(1);
+    setVisibleJobsCount(JOBS_PER_LOAD);
     setShowMobileFilters(false);
 
     navigate("/all-jobs");
@@ -781,7 +704,7 @@ export default function RecruiterAllJobs() {
                     aria-label="Clear search"
                     onClick={() => {
                       setSearch("");
-                      setCurrentPage(1);
+                      setVisibleJobsCount(JOBS_PER_LOAD);
                       navigate("/all-jobs");
                     }}
                     className="shrink-0 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
@@ -809,7 +732,7 @@ export default function RecruiterAllJobs() {
                   if (!jobId) return;
 
                   setSearch(jobId);
-                  setCurrentPage(1);
+                  setVisibleJobsCount(JOBS_PER_LOAD);
 
                   navigate(
                     `/all-jobs?keyword=${encodeURIComponent(jobId)}`
@@ -980,20 +903,26 @@ export default function RecruiterAllJobs() {
                   ))}
                 </div>
 
-                {/* PAGINATION */}
-                <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={changePage}
-                />
-
-                {/* BOTTOM RESULTS INFO */}
-                {totalPages > 1 && (
-                  <p className="mt-3 text-center text-[11px] text-slate-400">
-                    Showing {startJob} to {endJob} of{" "}
-                    {filteredJobs.length} opportunities
-                  </p>
-                )}
+                {/* INFINITE SCROLL - LOAD 5 MORE JOBS */}
+                <div
+                  ref={loadMoreRef}
+                  className="flex min-h-[64px] items-center justify-center py-5"
+                  aria-live="polite"
+                >
+                  {visibleJobsCount < filteredJobs.length ? (
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
+                      <LoaderCircle
+                        size={17}
+                        className="animate-spin text-emerald-600"
+                      />
+                      Loading more opportunities...
+                    </div>
+                  ) : (
+                    <p className="text-xs font-medium text-slate-400">
+                      You've viewed all {filteredJobs.length} opportunities.
+                    </p>
+                  )}
+                </div>
               </>
             )}
           </section>

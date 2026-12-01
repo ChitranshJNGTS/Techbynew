@@ -42,6 +42,9 @@ try {
   );
 
   localStorage.setItem("adminToken", res.data.token);
+localStorage.setItem("adminLastActivityAt", String(Date.now()));
+
+navigate("/admin/dashboard");
 
   alert("Login Successful");
   navigate("/admin/dashboard");

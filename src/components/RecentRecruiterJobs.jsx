@@ -102,6 +102,7 @@ const getSkills = (job) => {
 };
 
 // JOB CARD
+
 const RecentJobCard = ({ job, onClick }) => {
   const skills = getSkills(job);
   const fresh = isFreshJob(job.createdAt);
@@ -129,131 +130,227 @@ const RecentJobCard = ({ job, onClick }) => {
       role="button"
       tabIndex={0}
       aria-label={`View ${job.jobTitle || "job"} details`}
-      className={`group relative cursor-pointer overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${cardStyle}`}
+      className={`group relative cursor-pointer overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:rounded-2xl ${cardStyle}`}
     >
+      {/* LEFT ACCENT */}
       <div
         className={`absolute left-0 top-0 h-full w-1 bg-gradient-to-b ${accentStyle}`}
       />
 
-      <div className="flex flex-col gap-5 p-5 pl-6 sm:p-6 sm:pl-7 lg:flex-row lg:items-center lg:justify-between">
-        <div className="min-w-0 flex-1">
-          {(fresh || hot) && (
-            <div className="mb-3 flex flex-wrap gap-2">
-              {fresh && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold tracking-wide text-emerald-700">
-                  <Zap size={12} />
-                  FRESH REQUIREMENT
-                </span>
-              )}
-
-              {hot && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-[10px] font-extrabold tracking-wide text-orange-700">
-                  <Flame size={12} />
-                  HOT REQUIREMENT
-                </span>
-              )}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <h3 className="text-lg font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700 sm:text-xl">
+      <div className="p-3.5 pl-5 sm:p-5 sm:pl-6 lg:p-6 lg:pl-7">
+        {/* MOBILE HEADER */}
+        <div className="flex items-start justify-between gap-2 lg:hidden">
+          <div className="min-w-0 flex-1">
+            <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug text-slate-900 group-hover:text-emerald-700">
               {job.jobTitle || "Untitled Position"}
             </h3>
-
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              ACTIVE
-            </span>
           </div>
 
-          {job.clientName && (
-            <p className="mt-2 flex items-center gap-2 text-sm font-medium text-slate-500">
-              <Building2 size={15} className="shrink-0 text-emerald-600" />
-              {job.clientName}
-            </p>
-          )}
-
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-slate-600">
-            <span className="inline-flex items-center gap-2">
-              <MapPin size={15} className="shrink-0 text-emerald-600" />
-              {job.location || "Location not specified"}
-            </span>
-
-            <span className="inline-flex items-center gap-2">
-              <BriefcaseBusiness size={15} className="shrink-0 text-emerald-600" />
-              {job.employmentType || "Contract"} · {job.workMode || "Onsite"}
-            </span>
-
-            <span className="inline-flex items-center gap-2">
-              <Clock size={15} className="shrink-0 text-emerald-600" />
-              {getExperience(job)}
-            </span>
-          </div>
-
-          {skills.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {skills.slice(0, 5).map((skill, index) => (
-                <span
-                  key={`${skill}-${index}`}
-                  className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 group-hover:border-emerald-100 group-hover:bg-emerald-50/60"
-                >
-                  {skill}
-                </span>
-              ))}
-
-              {skills.length > 5 && (
-                <span className="rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700">
-                  +{skills.length - 5} more
-                </span>
-              )}
-            </div>
-          )}
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-2 py-1 text-[9px] font-extrabold text-emerald-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            ACTIVE
+          </span>
         </div>
 
-        <div className="flex shrink-0 flex-col gap-3 border-t border-slate-100 pt-4 lg:w-48 lg:items-end lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-          <div
-            className={`w-full rounded-xl border p-3 lg:text-right ${
-              hot
-                ? "border-orange-200 bg-orange-50"
-                : "border-slate-100 bg-slate-50"
-            }`}
-          >
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        {/* MOBILE COMPANY */}
+        {job.clientName && (
+          <p className="mt-1.5 flex items-center gap-1.5 truncate text-xs font-medium text-slate-500 lg:hidden">
+            <Building2 size={12} className="shrink-0 text-emerald-600" />
+            <span className="truncate">{job.clientName}</span>
+          </p>
+        )}
+
+        {/* MOBILE JOB DETAILS */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] text-slate-600 lg:hidden">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <MapPin size={12} className="shrink-0 text-emerald-600" />
+            <span className="line-clamp-1">
+              {job.location || "Location not specified"}
+            </span>
+          </span>
+
+          <span className="inline-flex items-center gap-1.5">
+            <BriefcaseBusiness size={12} className="shrink-0 text-emerald-600" />
+            {job.workMode || "Onsite"}
+          </span>
+
+          <span className="inline-flex items-center gap-1.5">
+            <Clock size={12} className="shrink-0 text-emerald-600" />
+            {getExperience(job)}
+          </span>
+        </div>
+
+        {/* MOBILE SKILLS - ONLY 2 */}
+        {skills.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5 lg:hidden">
+            {skills.slice(0, 2).map((skill, index) => (
+              <span
+                key={`${skill}-${index}`}
+                className="max-w-[125px] truncate rounded-md border border-slate-100 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-600"
+              >
+                {skill}
+              </span>
+            ))}
+
+            {skills.length > 2 && (
+              <span className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">
+                +{skills.length - 2}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* MOBILE FOOTER */}
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 lg:hidden">
+          <div className="min-w-0">
+            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
               Pay Rate
             </p>
 
             <p
-              className={`mt-1 text-sm font-extrabold ${
+              className={`mt-0.5 truncate text-xs font-extrabold ${
                 hot ? "text-orange-700" : "text-slate-800"
               }`}
             >
               {getRate(job)}
             </p>
+          </div>
 
-            {hot && (
-              <p className="mt-1 text-[10px] font-bold text-orange-600">
-                High-paying opportunity
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <span className="text-[10px] font-medium text-slate-400">
+              {formatDate(job.createdAt)}
+            </span>
+
+            <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700">
+              View Details
+              <ArrowRight size={12} />
+            </span>
+          </div>
+        </div>
+
+        {/* DESKTOP LAYOUT - UNCHANGED */}
+        <div className="hidden lg:flex lg:items-center lg:justify-between lg:gap-5">
+          <div className="min-w-0 flex-1">
+            {(fresh || hot) && (
+              <div className="mb-3 flex flex-wrap gap-2">
+                {fresh && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[10px] font-extrabold tracking-wide text-emerald-700">
+                    <Zap size={12} />
+                    FRESH REQUIREMENT
+                  </span>
+                )}
+
+                {hot && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-[10px] font-extrabold tracking-wide text-orange-700">
+                    <Flame size={12} />
+                    HOT REQUIREMENT
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <h3 className="text-lg font-extrabold text-slate-900 transition-colors group-hover:text-emerald-700 sm:text-xl">
+                {job.jobTitle || "Untitled Position"}
+              </h3>
+
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                ACTIVE
+              </span>
+            </div>
+
+            {job.clientName && (
+              <p className="mt-2 flex items-center gap-2 text-sm font-medium text-slate-500">
+                <Building2 size={15} className="shrink-0 text-emerald-600" />
+                {job.clientName}
               </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-slate-600">
+              <span className="inline-flex items-center gap-2">
+                <MapPin size={15} className="shrink-0 text-emerald-600" />
+                {job.location || "Location not specified"}
+              </span>
+
+              <span className="inline-flex items-center gap-2">
+                <BriefcaseBusiness size={15} className="shrink-0 text-emerald-600" />
+                {job.employmentType || "Contract"} · {job.workMode || "Onsite"}
+              </span>
+
+              <span className="inline-flex items-center gap-2">
+                <Clock size={15} className="shrink-0 text-emerald-600" />
+                {getExperience(job)}
+              </span>
+            </div>
+
+            {skills.length > 0 && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {skills.slice(0, 5).map((skill, index) => (
+                  <span
+                    key={`${skill}-${index}`}
+                    className="rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 group-hover:border-emerald-100 group-hover:bg-emerald-50/60"
+                  >
+                    {skill}
+                  </span>
+                ))}
+
+                {skills.length > 5 && (
+                  <span className="rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-700">
+                    +{skills.length - 5} more
+                  </span>
+                )}
+              </div>
             )}
           </div>
 
-          <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-            <CalendarDays size={13} />
-            {formatDate(job.createdAt)}
-          </p>
+          {/* DESKTOP PAY RATE */}
+          <div className="flex shrink-0 flex-col gap-3 border-l border-slate-100 pl-5 lg:w-48 lg:items-end">
+            <div
+              className={`w-full rounded-xl border p-3 lg:text-right ${
+                hot
+                  ? "border-orange-200 bg-orange-50"
+                  : "border-slate-100 bg-slate-50"
+              }`}
+            >
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Pay Rate
+              </p>
 
-          <span className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#071B18] px-4 py-3 text-xs font-bold text-white transition-all group-hover:bg-emerald-600">
-            View Job Details
-            <ArrowRight
-              size={15}
-              className="transition-transform group-hover:translate-x-1"
-            />
-          </span>
+              <p
+                className={`mt-1 text-sm font-extrabold ${
+                  hot ? "text-orange-700" : "text-slate-800"
+                }`}
+              >
+                {getRate(job)}
+              </p>
+
+              {hot && (
+                <p className="mt-1 text-[10px] font-bold text-orange-600">
+                  High-paying opportunity
+                </p>
+              )}
+            </div>
+
+            <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
+              <CalendarDays size={13} />
+              {formatDate(job.createdAt)}
+            </p>
+
+            <span className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#071B18] px-4 py-3 text-xs font-bold text-white transition-all group-hover:bg-emerald-600">
+              View Job Details
+              <ArrowRight
+                size={15}
+                className="transition-transform group-hover:translate-x-1"
+              />
+            </span>
+          </div>
         </div>
       </div>
     </article>
   );
 };
+
 
 // RIGHT SIDEBAR
 const JobsSidebar = ({ jobs, onOpenJob, onViewAll }) => {
@@ -536,7 +633,7 @@ export default function RecentRecruiterJobs({
       <div className="pointer-events-none absolute -right-32 -top-32 h-72 w-72 rounded-full bg-emerald-100/50 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -left-32 h-72 w-72 rounded-full bg-green-100/40 blur-3xl" />
 
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-6xl">
         {/* PAGE HEADER */}
         <div className="mb-9 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>

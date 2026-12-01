@@ -285,9 +285,9 @@ const HelpSupport = () => {
       </section>
 
       {/* INDEPENDENT JOB POSTING */}
-      <div className="border-t border-slate-200 pt-7">
+      {/* <div className="border-t border-slate-200 pt-7">
         <IndependentJobPosting />
-      </div>
+      </div> */}
     </div>
   );
 };

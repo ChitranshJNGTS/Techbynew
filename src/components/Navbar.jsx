@@ -1120,10 +1120,7 @@
 // }
 
 
-
-
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import {
   FaBars,
@@ -1134,6 +1131,10 @@ import {
   FaUserTie,
   FaSearch,
   FaArrowRight,
+  FaInfoCircle,
+  FaFileContract,
+  FaShieldAlt,
+  FaChevronRight,
 } from "react-icons/fa";
 
 import {
@@ -1142,18 +1143,66 @@ import {
   useNavigate,
 } from "react-router-dom";
 
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../../firebase";
+
 import logo from "../assets/logo.png";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [recruiter, setRecruiter] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
 
   const location = useLocation();
   const navigate = useNavigate();
 
+  // =====================================
+  // FIREBASE RECRUITER AUTHENTICATION
+  // =====================================
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        setRecruiter({
+          name:
+            user.displayName ||
+            user.email?.split("@")[0] ||
+            "Recruiter",
+          email: user.email,
+        });
+      } else {
+        setRecruiter(null);
+      }
+
+      setAuthLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // =====================================
+  // CLOSE MENU AFTER ROUTE CHANGE
+  // =====================================
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  // Prevent background scrolling while menu is open
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   const isActive = (path) => location.pathname === path;
 
-  const isVendorTracker =
+  const isSubmissionTracker =
     location.pathname.startsWith("/vendor-tracker");
 
   const isRecruiterLogin =
@@ -1165,7 +1214,9 @@ export default function Navbar() {
 
   const closeMenu = () => setMenuOpen(false);
 
-  // Search Jobs
+  // =====================================
+  // SEARCH JOBS
+  // =====================================
   const handleSearch = (e) => {
     e.preventDefault();
 
@@ -1181,7 +1232,9 @@ export default function Navbar() {
     closeMenu();
   };
 
-  // Desktop Navigation Styling
+  // =====================================
+  // DESKTOP NAVIGATION STYLING
+  // =====================================
   const navItem = (active = false) =>
     `group relative flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
       active
@@ -1189,15 +1242,19 @@ export default function Navbar() {
         : "text-slate-700 hover:text-emerald-700 hover:bg-slate-50"
     }`;
 
-  // Mobile Navigation Styling
+  // =====================================
+  // MOBILE NAVIGATION STYLING
+  // =====================================
   const mobileItem = (active = false) =>
-    `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
+    `flex items-center gap-3.5 px-3 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
       active
-        ? "bg-emerald-50 text-emerald-900"
-        : "text-slate-600 hover:bg-slate-100 hover:text-emerald-700"
+        ? "bg-emerald-50 text-emerald-800 border border-emerald-100"
+        : "text-slate-700 hover:bg-white hover:text-emerald-700"
     }`;
 
-  // Search Form
+  // =====================================
+  // SEARCH FORM
+  // =====================================
   const SearchForm = ({ mobile = false }) => (
     <form
       onSubmit={handleSearch}
@@ -1208,7 +1265,6 @@ export default function Navbar() {
       }
     >
       <div className="relative w-full">
-
         <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" />
 
         <input
@@ -1227,18 +1283,96 @@ export default function Navbar() {
         >
           <FaSearch className="text-xs" />
         </button>
-
       </div>
     </form>
   );
 
+  // =====================================
+  // RECRUITER LOGIN / NAME
+  // =====================================
+  const RecruiterButton = ({ mobile = false }) => {
+    if (authLoading) {
+      return (
+        <div
+          className={
+            mobile
+              ? "w-full h-12 rounded-xl bg-slate-100 animate-pulse"
+              : "hidden lg:block w-36 h-10 rounded-lg bg-slate-100 animate-pulse"
+          }
+        />
+      );
+    }
+
+    return (
+      <Link
+        to="/recruiter/login"
+        onClick={mobile ? closeMenu : undefined}
+        className={
+          mobile
+            ? "flex items-center justify-between gap-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white p-3.5 rounded-xl text-sm font-bold transition-all shadow-md shadow-emerald-600/15"
+            : `hidden lg:flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
+                isRecruiterLogin
+                  ? "bg-emerald-700 text-white"
+                  : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/15"
+              }`
+        }
+      >
+        <span className="flex items-center gap-2.5 min-w-0">
+          <FaUserTie className="text-base shrink-0" />
+
+          <span className="truncate max-w-[150px]">
+            {recruiter ? recruiter.name : "Recruiter Login"}
+          </span>
+        </span>
+
+        {recruiter ? (
+          <FaChevronRight className="text-xs opacity-80" />
+        ) : (
+          <FaArrowRight className="text-xs" />
+        )}
+      </Link>
+    );
+  };
+
+  // =====================================
+  // MOBILE NAVIGATION LINK
+  // =====================================
+  const MobileLink = ({ to, icon: Icon, children, active }) => (
+    <Link
+      to={to}
+      onClick={closeMenu}
+      aria-current={active ? "page" : undefined}
+      className={mobileItem(active)}
+    >
+      <span
+        className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition ${
+          active
+            ? "bg-white text-emerald-700 shadow-sm"
+            : "bg-white border border-slate-100 text-slate-500"
+        }`}
+      >
+        <Icon className="text-base" />
+      </span>
+
+      <span className="flex-1">{children}</span>
+
+      <FaChevronRight
+        className={`text-xs ${
+          active ? "text-emerald-600" : "text-slate-300"
+        }`}
+      />
+    </Link>
+  );
+
+  // =====================================
+  // NAVBAR
+  // =====================================
   return (
     <nav
       aria-label="Main navigation"
       className="fixed top-0 left-0 right-0 z-50"
     >
       <div className="bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-[0_3px_18px_rgba(15,23,42,0.05)]">
-
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
           {/* MAIN NAVBAR */}
@@ -1261,45 +1395,34 @@ export default function Navbar() {
             <div className="hidden lg:flex items-center ml-3">
               <div className="flex items-center gap-0.5">
 
-                {/* HOME */}
                 <Link
                   to="/"
-                  aria-current={
-                    isActive("/") ? "page" : undefined
-                  }
+                  aria-current={isActive("/") ? "page" : undefined}
                   className={navItem(isActive("/"))}
                 >
                   <FaHome className="text-sm text-emerald-600" />
-                  <span className="text-sm font-semibold">
-                    Home
-                  </span>
+                  <span className="text-sm font-semibold">Home</span>
                 </Link>
 
-                {/* JOBS */}
                 <Link
                   to="/all-jobs"
-                  aria-current={
-                    jobsActive ? "page" : undefined
-                  }
+                  aria-current={jobsActive ? "page" : undefined}
                   className={navItem(jobsActive)}
                 >
                   <FaBriefcase className="text-sm text-emerald-600" />
-                  <span className="text-sm font-semibold">
-                    Jobs
-                  </span>
+                  <span className="text-sm font-semibold">Jobs</span>
                 </Link>
 
-                {/* VENDOR TRACKER */}
                 <Link
                   to="/vendor-tracker"
                   aria-current={
-                    isVendorTracker ? "page" : undefined
+                    isSubmissionTracker ? "page" : undefined
                   }
-                  className={navItem(isVendorTracker)}
+                  className={navItem(isSubmissionTracker)}
                 >
                   <FaUsers className="text-sm text-emerald-600" />
                   <span className="text-sm font-semibold">
-                    Vendor Tracker
+                    Submission Tracker
                   </span>
                 </Link>
 
@@ -1309,19 +1432,8 @@ export default function Navbar() {
             {/* DESKTOP SEARCH */}
             <SearchForm />
 
-            {/* RECRUITER LOGIN */}
-            <Link
-              to="/recruiter/login"
-              className={`hidden lg:flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-200 ${
-                isRecruiterLogin
-                  ? "bg-emerald-700 text-white"
-                  : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/15"
-              }`}
-            >
-              <FaUserTie className="text-sm" />
-              <span>Recruiter Login</span>
-              <FaArrowRight className="text-xs" />
-            </Link>
+            {/* RECRUITER LOGIN / NAME */}
+            <RecruiterButton />
 
             {/* MOBILE SEARCH */}
             <SearchForm mobile />
@@ -1336,7 +1448,7 @@ export default function Navbar() {
               }
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
-              className="lg:hidden shrink-0 flex items-center justify-center w-9 h-9 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all"
+              className="lg:hidden shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 hover:text-emerald-700 hover:border-emerald-200 hover:bg-emerald-50 transition-all"
             >
               {menuOpen ? (
                 <FaTimes className="text-base" />
@@ -1349,84 +1461,147 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* MOBILE MENU */}
+      {/* =====================================
+          MOBILE FULL-SCREEN OVERLAY
+      ===================================== */}
       <div
-        className={`lg:hidden overflow-hidden transition-all duration-300 ${
+        className={`lg:hidden fixed inset-0 z-[60] transition-all duration-300 ${
           menuOpen
-            ? "max-h-[420px] opacity-100"
-            : "max-h-0 opacity-0 pointer-events-none"
+            ? "visible opacity-100"
+            : "invisible opacity-0 pointer-events-none"
         }`}
       >
-        <div className="bg-white border-b border-slate-200 shadow-xl">
+        {/* BACKDROP - COVERS NAVBAR TOO */}
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={closeMenu}
+          className="absolute inset-0 bg-slate-950/50 backdrop-blur-[3px]"
+        />
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+        {/* SIDE PANEL - STARTS FROM TOP */}
+        <div
+          className={`absolute right-0 top-0 bottom-0 w-[82%] max-w-[320px] bg-white shadow-2xl overflow-y-auto transition-transform duration-300 ${
+            menuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="min-h-full p-5">
 
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2">
+            {/* HEADER */}
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  TechBy
+                </h2>
 
-              {/* HOME */}
-              <Link
-                to="/"
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Explore our platform
+                </p>
+              </div>
+
+              <button
+                type="button"
                 onClick={closeMenu}
-                aria-current={
-                  isActive("/") ? "page" : undefined
-                }
-                className={mobileItem(isActive("/"))}
+                aria-label="Close menu"
+                className="w-9 h-9 flex items-center justify-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
               >
-                <span className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center">
-                  <FaHome className="text-emerald-600" />
-                </span>
-                <span>Home</span>
-              </Link>
-
-              {/* JOBS */}
-              <Link
-                to="/all-jobs"
-                onClick={closeMenu}
-                aria-current={
-                  jobsActive ? "page" : undefined
-                }
-                className={mobileItem(jobsActive)}
-              >
-                <span className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center">
-                  <FaBriefcase className="text-emerald-600" />
-                </span>
-                <span className="flex-1">Jobs</span>
-                <FaArrowRight className="text-xs text-slate-400" />
-              </Link>
-
-              {/* VENDOR TRACKER */}
-              <Link
-                to="/vendor-tracker"
-                onClick={closeMenu}
-                aria-current={
-                  isVendorTracker ? "page" : undefined
-                }
-                className={mobileItem(isVendorTracker)}
-              >
-                <span className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center">
-                  <FaUsers className="text-emerald-600" />
-                </span>
-                <span className="flex-1">Vendor Tracker</span>
-                <FaArrowRight className="text-xs text-slate-400" />
-              </Link>
-
-              <div className="my-2 border-t border-slate-200" />
-
-              {/* RECRUITER LOGIN */}
-              <Link
-                to="/recruiter/login"
-                onClick={closeMenu}
-                className="flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-sm font-bold transition-all duration-200"
-              >
-                <FaUserTie />
-                Recruiter Login
-                <FaArrowRight className="text-xs" />
-              </Link>
-
+                <FaTimes />
+              </button>
             </div>
+
+            {/* MAIN LINKS */}
+            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 px-2">
+              Menu
+            </p>
+
+            <div className="space-y-1.5">
+              <MobileLink
+                to="/"
+                icon={FaHome}
+                active={isActive("/")}
+              >
+                Home
+              </MobileLink>
+
+              <MobileLink
+                to="/all-jobs"
+                icon={FaBriefcase}
+                active={jobsActive}
+              >
+                Browse Jobs
+              </MobileLink>
+
+              <MobileLink
+                to="/vendor-tracker"
+                icon={FaUsers}
+                active={isSubmissionTracker}
+              >
+                Submission Tracker
+              </MobileLink>
+            </div>
+
+            {/* RECRUITER LOGIN */}
+            <div className="mt-6">
+              <RecruiterButton mobile />
+            </div>
+
+            {/* INFORMATION LINKS */}
+            <div className="mt-7">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-3 px-2">
+                Information
+              </p>
+
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-2 space-y-1">
+
+                <Link
+                  to="/about"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-emerald-700 transition"
+                >
+                  <FaInfoCircle className="text-slate-400" />
+                  About Us
+                </Link>
+
+                <Link
+                  to="/terms-and-conditions"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-emerald-700 transition"
+                >
+                  <FaFileContract className="text-slate-400" />
+                  Terms & Conditions
+                </Link>
+
+                <Link
+                  to="/privacy-policy"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-emerald-700 transition"
+                >
+                  <FaShieldAlt className="text-slate-400" />
+                  Privacy Policy
+                </Link>
+
+              </div>
+            </div>
+
+            {/* FOOTER */}
+            <div className="mt-8 pt-5 border-t border-slate-100 text-center">
+              <p className="text-sm font-bold text-slate-800">
+                TechBy
+              </p>
+
+              <p className="text-[11px] text-slate-400 mt-1">
+                Simplifying Hiring, Empowering Careers.
+              </p>
+
+              <p className="text-[10px] text-slate-400 mt-3">
+                © {new Date().getFullYear()} TechBy. All rights reserved.
+              </p>
+            </div>
+
           </div>
         </div>
       </div>
+
     </nav>
   );
 }
