@@ -260,12 +260,12 @@ export default function TechByLanding() {
             </p>
 
             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <PrimaryButton to="/jobs">
+              <PrimaryButton to="all-jobs">
                 Explore Opportunities
               </PrimaryButton>
 
               <Link
-                to="/recruiter-auth"
+                to="/recruiter-login"
                 className="inline-flex items-center justify-center gap-3 rounded-xl border border-white/20 px-6 py-3.5 text-sm font-bold text-white transition hover:border-emerald-400/60 hover:bg-white/5"
               >
                 Recruiter Access

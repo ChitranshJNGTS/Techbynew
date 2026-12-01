@@ -1120,6 +1120,27 @@
 // }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import { useState, useEffect } from "react";
 
 import {
@@ -1135,6 +1156,8 @@ import {
   FaFileContract,
   FaShieldAlt,
   FaChevronRight,
+  FaChevronDown,
+  FaEnvelope,
 } from "react-icons/fa";
 
 import {
@@ -1150,6 +1173,7 @@ import logo from "../assets/logo.png";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [recruiter, setRecruiter] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -1181,13 +1205,16 @@ export default function Navbar() {
   }, []);
 
   // =====================================
-  // CLOSE MENU AFTER ROUTE CHANGE
+  // CLOSE MENUS AFTER ROUTE CHANGE
   // =====================================
   useEffect(() => {
     setMenuOpen(false);
+    setMoreOpen(false);
   }, [location.pathname]);
 
-  // Prevent background scrolling while menu is open
+  // =====================================
+  // PREVENT BACKGROUND SCROLLING
+  // =====================================
   useEffect(() => {
     if (menuOpen) {
       document.body.style.overflow = "hidden";
@@ -1200,6 +1227,9 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
+  // =====================================
+  // NAVIGATION HELPERS
+  // =====================================
   const isActive = (path) => location.pathname === path;
 
   const isSubmissionTracker =
@@ -1211,6 +1241,17 @@ export default function Navbar() {
   const jobsActive =
     location.pathname.startsWith("/jobs") ||
     location.pathname === "/all-jobs";
+
+ const informationPaths = [
+  "/about-us",
+  "/privacy-policy",
+  "/terms-condition",
+  "/contact-us",
+];
+
+const informationActive = informationPaths.some((path) =>
+  location.pathname.startsWith(path)
+);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -1255,7 +1296,7 @@ export default function Navbar() {
   // =====================================
   // SEARCH FORM
   // =====================================
-  const SearchForm = ({ mobile = false }) => (
+  const renderSearchForm = (mobile = false) => (
     <form
       onSubmit={handleSearch}
       className={
@@ -1269,10 +1310,12 @@ export default function Navbar() {
 
         <input
           type="text"
+          name="keyword"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search jobs..."
           aria-label="Search jobs"
+          autoComplete="off"
           className="w-full h-10 pl-9 pr-10 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all focus:bg-white focus:border-emerald-400 focus:ring-4 focus:ring-emerald-500/10"
         />
 
@@ -1365,6 +1408,31 @@ export default function Navbar() {
   );
 
   // =====================================
+  // INFORMATION DROPDOWN LINKS
+  // =====================================
+ const informationLinks = [
+  {
+    to: "/about-us",
+    label: "About Us",
+    icon: FaInfoCircle,
+  },
+  {
+    to: "/contact-us",
+    label: "Contact Us",
+    icon: FaEnvelope,
+  },
+  {
+    to: "/privacy-policy",
+    label: "Privacy Policy",
+    icon: FaShieldAlt,
+  },
+  {
+    to: "/terms-condition",
+    label: "Terms & Conditions",
+    icon: FaFileContract,
+  },
+];
+  // =====================================
   // NAVBAR
   // =====================================
   return (
@@ -1401,7 +1469,9 @@ export default function Navbar() {
                   className={navItem(isActive("/"))}
                 >
                   <FaHome className="text-sm text-emerald-600" />
-                  <span className="text-sm font-semibold">Home</span>
+                  <span className="text-sm font-semibold">
+                    Home
+                  </span>
                 </Link>
 
                 <Link
@@ -1410,7 +1480,9 @@ export default function Navbar() {
                   className={navItem(jobsActive)}
                 >
                   <FaBriefcase className="text-sm text-emerald-600" />
-                  <span className="text-sm font-semibold">Jobs</span>
+                  <span className="text-sm font-semibold">
+                    Jobs
+                  </span>
                 </Link>
 
                 <Link
@@ -1421,22 +1493,72 @@ export default function Navbar() {
                   className={navItem(isSubmissionTracker)}
                 >
                   <FaUsers className="text-sm text-emerald-600" />
-                  <span className="text-sm font-semibold">
+                  <span className="text-sm font-semibold whitespace-nowrap">
                     Submission Tracker
                   </span>
                 </Link>
+
+                {/* MORE DROPDOWN */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen((prev) => !prev)}
+                    aria-expanded={moreOpen}
+                    aria-haspopup="true"
+                    className={`${navItem(
+                      informationActive
+                    )} whitespace-nowrap`}
+                  >
+                    <span>More</span>
+
+                    <FaChevronDown
+                      className={`text-[10px] transition-transform duration-200 ${
+                        moreOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {moreOpen && (
+                    <div className="absolute top-full right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 p-2 z-[70] animate-in fade-in slide-in-from-top-2 duration-200">
+
+                      {informationLinks.map((item) => {
+                        const Icon = item.icon;
+                        const active = isActive(item.to);
+
+                        return (
+                          <Link
+                            key={item.to}
+                            to={item.to}
+                            onClick={() => setMoreOpen(false)}
+                            className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition ${
+                              active
+                                ? "bg-emerald-50 text-emerald-700"
+                                : "text-slate-600 hover:bg-slate-50 hover:text-emerald-700"
+                            }`}
+                          >
+                            <Icon className="text-base text-emerald-600" />
+                            <span>{item.label}</span>
+                          </Link>
+                        );
+                      })}
+
+                    </div>
+                  )}
+                </div>
 
               </div>
             </div>
 
             {/* DESKTOP SEARCH */}
-            <SearchForm />
+            {renderSearchForm()}
 
-            {/* RECRUITER LOGIN / NAME */}
+  
+
+            {/* RECRUITER LOGIN */}
             <RecruiterButton />
 
             {/* MOBILE SEARCH */}
-            <SearchForm mobile />
+            {renderSearchForm(true)}
 
             {/* MOBILE MENU BUTTON */}
             <button
@@ -1471,7 +1593,8 @@ export default function Navbar() {
             : "invisible opacity-0 pointer-events-none"
         }`}
       >
-        {/* BACKDROP - COVERS NAVBAR TOO */}
+
+        {/* BACKDROP */}
         <button
           type="button"
           aria-label="Close menu"
@@ -1479,7 +1602,7 @@ export default function Navbar() {
           className="absolute inset-0 bg-slate-950/50 backdrop-blur-[3px]"
         />
 
-        {/* SIDE PANEL - STARTS FROM TOP */}
+        {/* SIDE PANEL */}
         <div
           className={`absolute right-0 top-0 bottom-0 w-[82%] max-w-[320px] bg-white shadow-2xl overflow-y-auto transition-transform duration-300 ${
             menuOpen ? "translate-x-0" : "translate-x-full"
@@ -1515,6 +1638,7 @@ export default function Navbar() {
             </p>
 
             <div className="space-y-1.5">
+
               <MobileLink
                 to="/"
                 icon={FaHome}
@@ -1538,12 +1662,15 @@ export default function Navbar() {
               >
                 Submission Tracker
               </MobileLink>
+
             </div>
 
             {/* RECRUITER LOGIN */}
             <div className="mt-6">
               <RecruiterButton mobile />
             </div>
+
+   
 
             {/* INFORMATION LINKS */}
             <div className="mt-7">
@@ -1553,32 +1680,25 @@ export default function Navbar() {
 
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-2 space-y-1">
 
-                <Link
-                  to="/about"
-                  onClick={closeMenu}
-                  className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-emerald-700 transition"
-                >
-                  <FaInfoCircle className="text-slate-400" />
-                  About Us
-                </Link>
+                {informationLinks.map((item) => {
+                  const Icon = item.icon;
 
-                <Link
-                  to="/terms-and-conditions"
-                  onClick={closeMenu}
-                  className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-emerald-700 transition"
-                >
-                  <FaFileContract className="text-slate-400" />
-                  Terms & Conditions
-                </Link>
-
-                <Link
-                  to="/privacy-policy"
-                  onClick={closeMenu}
-                  className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium text-slate-600 hover:bg-white hover:text-emerald-700 transition"
-                >
-                  <FaShieldAlt className="text-slate-400" />
-                  Privacy Policy
-                </Link>
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={closeMenu}
+                      className={`flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition ${
+                        isActive(item.to)
+                          ? "bg-white text-emerald-700"
+                          : "text-slate-600 hover:bg-white hover:text-emerald-700"
+                      }`}
+                    >
+                      <Icon className="text-emerald-600" />
+                      {item.label}
+                    </Link>
+                  );
+                })}
 
               </div>
             </div>
@@ -1601,7 +1721,6 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-
     </nav>
   );
 }
