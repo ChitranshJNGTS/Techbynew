@@ -1574,13 +1574,13 @@ export default function RecruiterAuth() {
       return;
     }
 
-    if (workEmail && !isValidEmail(workEmail)) {
-      showFeedback(
-        "Please enter a valid official work email.",
-        "error"
-      );
-      return;
-    }
+   if (!isValidEmail(workEmail)) {
+  showFeedback(
+    "Please enter a valid official work email.",
+    "error"
+  );
+  return;
+}
 
     if (signup.company.trim().length < 2) {
       showFeedback("Please enter your company name.", "error");
@@ -2074,20 +2074,21 @@ export default function RecruiterAuth() {
                       />
 
                       <Input
-                        label="Personal Email (Login Email)"
-                        icon={Mail}
-                        loading={loading}
-                        type="email"
-                        autoComplete="email"
-                        placeholder="yourname@gmail.com"
-                        value={signup.personalEmail}
-                        onChange={(e) =>
-                          setSignup({
-                            ...signup,
-                            personalEmail: e.target.value,
-                          })
-                        }
-                      />
+  label="Official Work Email"
+  icon={Mail}
+  loading={loading}
+  required={true}
+  type="email"
+  autoComplete="email"
+  placeholder="you@company.com"
+  value={signup.workEmail}
+  onChange={(e) =>
+    setSignup({
+      ...signup,
+      workEmail: e.target.value,
+    })
+  }
+/>
 
                       <Input
                         label="Official Work Email"
