@@ -362,7 +362,6 @@
 // } 
 
 
-
 import {
   FaLinkedinIn,
   FaInstagram,
@@ -371,12 +370,12 @@ import {
 } from "react-icons/fa";
 
 import {
-  BriefcaseBusiness,
   ShieldCheck,
   Globe2,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
+import logo from "../assets/logo.png";
 
 const quickLinks = [
   { name: "Home", path: "/" },
@@ -411,10 +410,11 @@ export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#091713] text-slate-400">
 
-      {/* Background Decoration */}
+      {/* BACKGROUND DECORATION */}
       <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/[0.06] blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-emerald-500/[0.04] blur-3xl" />
 
-      {/* Main Footer */}
+      {/* MAIN FOOTER */}
       <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
 
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
@@ -424,22 +424,14 @@ export default function Footer() {
 
             <Link
               to="/"
-              className="inline-flex items-center gap-3"
+              className="inline-flex items-center"
               aria-label="TechBy Home"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500 text-[#082019] shadow-lg shadow-emerald-500/10">
-                <BriefcaseBusiness size={23} strokeWidth={2.3} />
-              </div>
-
-              <div>
-                <span className="text-[27px] font-extrabold tracking-tight text-white">
-                  Tech<span className="text-emerald-400">By</span>
-                </span>
-
-                <p className="-mt-1 text-[9px] font-bold uppercase tracking-[2.5px] text-slate-500">
-                  Career & Recruitment Platform
-                </p>
-              </div>
+              <img
+                src={logo}
+                alt="TechBy Consultancy Services"
+                className="h-auto w-full max-w-[230px] rounded-lg  px-2 py-1 object-contain"
+              />
             </Link>
 
             <p className="mt-6 max-w-sm text-sm leading-7 text-slate-400">
@@ -478,6 +470,7 @@ export default function Footer() {
 
           {/* QUICK LINKS */}
           <div className="lg:col-span-3 lg:pl-8">
+
             <h3 className="mb-7 text-xs font-bold uppercase tracking-[2px] text-white">
               Quick Links
             </h3>
@@ -503,8 +496,9 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* JOB SEEKERS */}
+          {/* EXPLORE TECHBY */}
           <div className="lg:col-span-4">
+
             <h3 className="mb-7 text-xs font-bold uppercase tracking-[2px] text-white">
               Explore TechBy
             </h3>
@@ -529,6 +523,7 @@ export default function Footer() {
 
             {/* TRUST ELEMENTS */}
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3">
+
               <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
                 <ShieldCheck size={15} className="text-emerald-500" />
                 Career-focused platform
@@ -538,6 +533,7 @@ export default function Footer() {
                 <Globe2 size={15} className="text-emerald-500" />
                 Opportunities & updates
               </div>
+
             </div>
           </div>
 
@@ -551,7 +547,9 @@ export default function Footer() {
 
           <p className="text-center text-xs leading-6 text-slate-500 sm:text-left">
             © {new Date().getFullYear()}{" "}
-            <span className="font-bold text-slate-300">TechBy</span>.
+            <span className="font-bold text-slate-300">
+              TechBy
+            </span>.
             All rights reserved.
           </p>
 

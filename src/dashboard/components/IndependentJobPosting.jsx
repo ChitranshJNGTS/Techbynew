@@ -32,6 +32,8 @@ const initialForm = {
   experienceMin: 0,
   experienceMax: 0,
   requiredSkills: "",
+  visaType: "",
+  taxTerm: "",
   jobDescription: "",
   payRate: "",
   rateType: "Hourly",
@@ -45,7 +47,14 @@ const initialForm = {
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100";
 
-const labelClass = "mb-2 block text-sm font-semibold text-slate-700";
+const labelClass =
+  "mb-2 block text-sm font-semibold text-slate-700";
+
+const splitValues = (value) =>
+  String(value || "")
+    .split(/[,\n]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 
 const IndependentJobPosting = () => {
   const [form, setForm] = useState(initialForm);
@@ -62,7 +71,7 @@ const IndependentJobPosting = () => {
   };
 
   const resetForm = () => {
-    setForm(initialForm);
+    setForm({ ...initialForm });
     setError("");
     setSuccess("");
     setCreatedJob(null);
@@ -75,20 +84,39 @@ const IndependentJobPosting = () => {
     setSuccess("");
     setCreatedJob(null);
 
-    if (
-      !form.jobTitle.trim() ||
-      !form.location.trim() ||
-      !form.jobDescription.trim()
-    ) {
-      setError("Job title, location and job description are required.");
+    const jobTitle = form.jobTitle.trim();
+    const location = form.location.trim();
+    const jobDescription = form.jobDescription.trim();
+    const recruiterName = form.recruiterName.trim();
+    const recruiterEmail = form.recruiterEmail
+      .trim()
+      .toLowerCase();
+
+    if (!jobTitle || !location || !jobDescription) {
+      setError(
+        "Job title, location and job description are required."
+      );
+      return;
+    }
+
+    if (!recruiterEmail) {
+      setError("Recruiter work email is required.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(recruiterEmail)) {
+      setError("Please enter a valid recruiter work email.");
       return;
     }
 
     const minExp = Number(form.experienceMin);
     const maxExp = Number(form.experienceMax);
     const openings = Number(form.openings);
+
     const payRate =
-      form.payRate === "" ? null : Number(form.payRate);
+      form.payRate === "" ? 0 : Number(form.payRate);
 
     if (
       !Number.isFinite(minExp) ||
@@ -105,35 +133,31 @@ const IndependentJobPosting = () => {
       return;
     }
 
-    if (
-      payRate !== null &&
-      (!Number.isFinite(payRate) || payRate < 0)
-    ) {
+    if (!Number.isFinite(payRate) || payRate < 0) {
       setError("Please enter a valid pay rate.");
       return;
     }
 
     const payload = {
-      jobTitle: form.jobTitle.trim(),
+      jobTitle,
       clientName: form.clientName.trim(),
       vendorName: form.vendorName.trim(),
 
-      recruiterName: form.recruiterName.trim(),
-      recruiterEmail: form.recruiterEmail.trim(),
+      recruiterName,
+      recruiterEmail,
 
-      location: form.location.trim(),
+      location,
       workMode: form.workMode,
       employmentType: form.employmentType,
 
       experienceMin: minExp,
       experienceMax: maxExp,
 
-      requiredSkills: form.requiredSkills
-        .split(/[,\n]/)
-        .map((skill) => skill.trim())
-        .filter(Boolean),
+      requiredSkills: splitValues(form.requiredSkills),
+      visaType: splitValues(form.visaType),
+      taxTerm: splitValues(form.taxTerm),
 
-      jobDescription: form.jobDescription.trim(),
+      jobDescription,
 
       payRate,
       rateType: form.rateType,
@@ -159,17 +183,26 @@ const IndependentJobPosting = () => {
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (!response.ok || !data.success) {
+      if (!response.ok || !data?.success) {
         throw new Error(
-          data.message || "Unable to create job."
+          data?.message ||
+            `Unable to create job. Server returned ${response.status}.`
         );
       }
 
-      setCreatedJob(data.job);
+      const job = data.job || data.data?.job;
+
+      if (!job) {
+        throw new Error(
+          "Job was created, but the server did not return job details."
+        );
+      }
+
+      setCreatedJob(job);
       setSuccess("Job requirement created successfully!");
-      setForm(initialForm);
+      setForm({ ...initialForm });
     } catch (err) {
       setError(
         err.message || "Something went wrong. Please try again."
@@ -180,13 +213,14 @@ const IndependentJobPosting = () => {
   };
 
   const copyJobId = async () => {
-    if (createdJob?._id) {
-      try {
-        await navigator.clipboard.writeText(createdJob._id);
-        setSuccess("Job ID copied successfully!");
-      } catch {
-        setError("Unable to copy Job ID.");
-      }
+    if (!createdJob?._id) return;
+
+    try {
+      await navigator.clipboard.writeText(createdJob._id);
+      setSuccess("Job ID copied successfully!");
+      setError("");
+    } catch {
+      setError("Unable to copy Job ID.");
     }
   };
 
@@ -262,6 +296,29 @@ const IndependentJobPosting = () => {
                 <Copy size={14} />
                 Copy ID
               </button>
+            </div>
+
+            <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+              <div>
+                <span className="text-slate-500">Recruiter Email</span>
+                <p className="font-semibold text-slate-800">
+                  {createdJob.recruiterEmail || "Not returned"}
+                </p>
+              </div>
+
+              <div>
+                <span className="text-slate-500">Work Email</span>
+                <p className="font-semibold text-slate-800">
+                  {createdJob.workEmail || "Not returned"}
+                </p>
+              </div>
+
+              <div>
+                <span className="text-slate-500">Recruiter Work Email</span>
+                <p className="font-semibold text-slate-800">
+                  {createdJob.recruiterWorkEmail || "Not returned"}
+                </p>
+              </div>
             </div>
 
             <details className="mt-4">
@@ -461,7 +518,9 @@ const IndependentJobPosting = () => {
               </div>
 
               <div>
-                <label className={labelClass}>Recruiter Work Email</label>
+                <label className={labelClass}>
+                  Recruiter Work Email *
+                </label>
                 <div className="relative">
                   <Mail
                     size={17}
@@ -474,9 +533,67 @@ const IndependentJobPosting = () => {
                       updateField("recruiterEmail", e.target.value)
                     }
                     placeholder="recruiter@company.com"
+                    required
+                    autoComplete="email"
                     className={`${inputClass} pl-10`}
                   />
                 </div>
+                <p className="mt-1 text-xs text-slate-400">
+                  This email will be returned as recruiterEmail,
+                  recruiterWorkEmail and workEmail.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          {/* VISA AND TAX TERMS */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
+            <div className="mb-6 flex items-center gap-3">
+              <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
+                <FileText size={21} />
+              </div>
+
+              <div>
+                <h2 className="font-bold text-slate-900">
+                  Visa & Tax Terms
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Specify eligible visa statuses and employment tax terms.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              <div>
+                <label className={labelClass}>Visa Type</label>
+                <textarea
+                  rows="3"
+                  value={form.visaType}
+                  onChange={(e) =>
+                    updateField("visaType", e.target.value)
+                  }
+                  placeholder="USC, GC, H1B, H4 EAD, L2 EAD, OPT, CPT"
+                  className={inputClass}
+                />
+                <p className="mt-1 text-xs text-slate-400">
+                  Separate multiple visa types with commas or new lines.
+                </p>
+              </div>
+
+              <div>
+                <label className={labelClass}>Tax Term</label>
+                <textarea
+                  rows="3"
+                  value={form.taxTerm}
+                  onChange={(e) =>
+                    updateField("taxTerm", e.target.value)
+                  }
+                  placeholder="W2, C2C, 1099"
+                  className={inputClass}
+                />
+                <p className="mt-1 text-xs text-slate-400">
+                  Separate multiple tax terms with commas or new lines.
+                </p>
               </div>
             </div>
           </section>

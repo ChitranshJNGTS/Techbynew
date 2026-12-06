@@ -965,6 +965,7 @@ import {
 
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
+import ApplyNowButton from "../../components/ApplyNowButton";
 
 // ==========================================
 // HELPERS
@@ -1725,11 +1726,12 @@ Thank you.`
                   Compensation details for this position.
                 </p>
 
-                <SubmitToRecruiterButton
-                  email={recruiterEmail}
-                  link={contactLink}
-                  className="mt-5 w-full"
-                />
+                <ApplyNowButton
+  jobId={currentJobId}
+  jobTitle={title}
+  recruiterEmail={recruiterEmail}
+  className="mt-5 w-full"
+/>
 
                 <p className="mt-3 text-center text-[10px] leading-5 text-slate-500">
                   Candidate submissions go directly to the recruiter.
@@ -1877,11 +1879,12 @@ Thank you.`
                   </p>
                 </div>
 
-                <SubmitToRecruiterButton
-                  email={recruiterEmail}
-                  link={contactLink}
-                  className="shrink-0 px-5"
-                />
+                <ApplyNowButton
+  jobId={currentJobId}
+  jobTitle={title}
+  recruiterEmail={recruiterEmail}
+  className="mt-5 w-full"
+/>
               </div>
             </div>
           </div>
@@ -2010,9 +2013,10 @@ Thank you.`
                       {recruiterEmail}
                     </a>
 
-                    <SubmitToRecruiterButton
-                      email={recruiterEmail}
-                      link={contactLink}
+                    <ApplyNowButton
+                      jobId={currentJobId}
+                      jobTitle={title}
+                      recruiterEmail={recruiterEmail}
                       className="mt-4 w-full"
                     />
 

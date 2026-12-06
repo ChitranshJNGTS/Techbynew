@@ -1,539 +1,492 @@
-// import { useState } from "react";
-// import API from "../Api/JobApi";
 
-// export default function AdminCreateInterview() {
-//   const [form, setForm] = useState({
-//     title: "",
-//     recruiter: "",
-//     role: "",
-//     company: "",
-//     date: "",
-//     time: "",
-//     duration: "90 Minutes",
-//     mode: "Google Meet",
-//     price: "",
-//     totalSeats: 5,
-//     interviewLink: "",
-//   });
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  BriefcaseBusiness,
+  Building2,
+  MapPin,
+  Search,
+  Trash2,
+  RefreshCw,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  CalendarDays,
+  X,
+} from "lucide-react";
 
-//   const [loading, setLoading] = useState(false);
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5050"
+).replace(/\/$/, "");
 
-//   const handleChange = (e) => {
-//     setForm({
-//       ...form,
-//       [e.target.name]: e.target.value,
-//     });
-//   };
-
-//   const submitHandler = async (e) => {
-//     e.preventDefault();
-
-//     try {
-//       setLoading(true);
-
-//       const { data } = await API.post(
-//         "/interviews/create",
-//         {
-//           ...form,
-//           price: Number(form.price),
-//           totalSeats: Number(form.totalSeats),
-//         }
-//       );
-
-//       if (data.success) {
-//         alert("Interview Slot Created Successfully");
-
-//         setForm({
-//           title: "",
-//           recruiter: "",
-//           role: "",
-//           company: "",
-//           date: "",
-//           time: "",
-//           duration: "90 Minutes",
-//           mode: "Google Meet",
-//           price: "",
-//           totalSeats: 5,
-//           interviewLink: "",
-//         });
-//       }
-//     } catch (err) {
-//       alert(err.response?.data?.message || "Something went wrong");
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-slate-950 p-8">
-//       <div className="max-w-4xl mx-auto bg-slate-900 rounded-2xl border border-slate-800 p-8">
-
-//         <h1 className="text-3xl font-bold text-white mb-8">
-//           Create Demo Interview Slot
-//         </h1>
-
-//         <form
-//           onSubmit={submitHandler}
-//           className="grid md:grid-cols-2 gap-6"
-//         >
-
-//           <input
-//             type="text"
-//             name="title"
-//             placeholder="Interview Title"
-//             value={form.title}
-//             onChange={handleChange}
-//             required
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="text"
-//             name="recruiter"
-//             placeholder="Recruiter Name"
-//             value={form.recruiter}
-//             onChange={handleChange}
-//             required
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="text"
-//             name="role"
-//             placeholder="Recruiter Role"
-//             value={form.role}
-//             onChange={handleChange}
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="text"
-//             name="company"
-//             placeholder="Company"
-//             value={form.company}
-//             onChange={handleChange}
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="date"
-//             name="date"
-//             value={form.date}
-//             onChange={handleChange}
-//             required
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="text"
-//             name="time"
-//             placeholder="7:00 PM - 8:30 PM"
-//             value={form.time}
-//             onChange={handleChange}
-//             required
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="text"
-//             name="duration"
-//             value={form.duration}
-//             onChange={handleChange}
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <select
-//             name="mode"
-//             value={form.mode}
-//             onChange={handleChange}
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           >
-//             <option>Google Meet</option>
-//             <option>Zoom</option>
-//             <option>Offline</option>
-//           </select>
-
-//           <input
-//             type="number"
-//             name="price"
-//             placeholder="Price"
-//             value={form.price}
-//             onChange={handleChange}
-//             required
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="number"
-//             name="totalSeats"
-//             value={form.totalSeats}
-//             onChange={handleChange}
-//             className="bg-slate-800 p-4 rounded-xl text-white"
-//           />
-
-//           <input
-//             type="text"
-//             name="interviewLink"
-//             placeholder="Google Meet Link (Optional)"
-//             value={form.interviewLink}
-//             onChange={handleChange}
-//             className="bg-slate-800 p-4 rounded-xl text-white md:col-span-2"
-//           />
-
-//           <button
-//             type="submit"
-//             disabled={loading}
-//             className="md:col-span-2 bg-emerald-500 hover:bg-emerald-600 text-white py-4 rounded-xl font-semibold"
-//           >
-//             {loading ? "Creating..." : "Create Interview Slot"}
-//           </button>
-
-//         </form>
-//       </div>
-//     </div>
-//   );
-// } 
-
-
-
-import { useState } from "react";
-import API from "../Api/JobApi";
-
-export default function AdminCreateInterview() {
-  const [form, setForm] = useState({
-    title: "",
-    recruiter: "",
-    role: "",
-    company: "",
-    date: "",
-    time: "",
-    duration: "90 Minutes",
-    mode: "Google Meet",
-    price: "",
-    totalSeats: 5,
-    interviewLink: "",
+export default function AdminAllJobs() {
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState(null);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    pages: 1,
   });
 
-  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [selectedJob, setSelectedJob] = useState(null);
 
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+  const getAdminToken = () => {
+    // Change this key if your admin login stores the token under another name.
+    return localStorage.getItem("adminToken");
   };
+  const token = localStorage.getItem("adminToken");
+console.log("Admin token exists:", !!token);
 
-  const submitHandler = async (e) => {
-    e.preventDefault();
-
+  const fetchJobs = useCallback(async () => {
     try {
       setLoading(true);
+      setError("");
 
-      const { data } = await API.post("/interviews/create", {
-        ...form,
-        price: Number(form.price),
-        totalSeats: Number(form.totalSeats),
-      });
+      const token = getAdminToken();
 
-      if (data.success) {
-        alert("Interview Slot Created Successfully");
-
-        setForm({
-          title: "",
-          recruiter: "",
-          role: "",
-          company: "",
-          date: "",
-          time: "",
-          duration: "90 Minutes",
-          mode: "Google Meet",
-          price: "",
-          totalSeats: 5,
-          interviewLink: "",
-        });
+      if (!token) {
+        setError("Admin authentication token not found. Please log in again.");
+        setJobs([]);
+        return;
       }
-    } catch (err) {
-      alert(
-        err.response?.data?.message ||
-          "Something went wrong"
+
+      const response = await fetch(
+        `${API_BASE_URL}/recruiter/jobs?page=${page}&limit=20&search=${encodeURIComponent(search)}`,
+        {
+          headers: {
+            "x-admin-token": token,
+          },
+        }
       );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load jobs.");
+      }
+
+      setJobs(data.jobs || []);
+      setPagination({
+        total: data.pagination?.total || 0,
+        pages: data.pagination?.pages || 1,
+      });
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
     } finally {
       setLoading(false);
     }
+  }, [page, search]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchJobs();
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [fetchJobs]);
+
+  const handleDelete = async (job) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${job.jobTitle}"?\n\nThis action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(job._id);
+      setError("");
+      setSuccess("");
+
+      const token = getAdminToken();
+
+      if (!token) {
+        throw new Error("Admin token not found. Please log in again.");
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/recruiter/jobs/${job._id}`,
+        {
+          method: "DELETE",
+          headers: {
+            "x-admin-token": token,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to delete job.");
+      }
+
+      setJobs((previousJobs) =>
+        previousJobs.filter((item) => item._id !== job._id)
+      );
+
+      setPagination((previous) => ({
+        ...previous,
+        total: Math.max(0, previous.total - 1),
+      }));
+
+      setSelectedJob(null);
+      setSuccess("Job deleted successfully.");
+
+      // Refresh current page to keep pagination accurate.
+      await fetchJobs();
+    } catch (err) {
+      setError(err.message || "Unable to delete job.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return "—";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   return (
-    <div className="min-h-screen bg-white p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
 
-      <div className="max-w-4xl mx-auto">
+        {/* HEADER */}
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-emerald-700">
+              <BriefcaseBusiness size={17} />
+              Admin Dashboard
+            </div>
 
-        {/* ================= HEADER ================= */}
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+              Manage All Jobs
+            </h1>
 
-        <div className="mb-8">
+            <p className="mt-2 text-sm text-gray-500">
+              View and manage job requirements posted by all recruiters.
+            </p>
+          </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
-            Create Demo Interview Slot
-          </h1>
-
-          <p className="text-slate-500 mt-2">
-            Create a new interview session for candidates.
-          </p>
-
+          <button
+            onClick={fetchJobs}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-100 disabled:opacity-50"
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
         </div>
 
+        {/* STATS */}
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-gray-500">
+              Total Jobs
+            </p>
+            <h2 className="mt-2 text-3xl font-bold text-gray-900">
+              {pagination.total}
+            </h2>
+          </div>
 
-        {/* ================= FORM CARD ================= */}
+          <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <p className="text-sm font-medium text-gray-500">
+              Jobs on Current Page
+            </p>
+            <h2 className="mt-2 text-3xl font-bold text-emerald-700">
+              {jobs.length}
+            </h2>
+          </div>
+        </div>
 
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-8">
+        {/* ALERTS */}
+        {error && (
+          <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <AlertCircle size={19} className="mt-0.5 shrink-0" />
+            <span>{error}</span>
+            <button
+              onClick={() => setError("")}
+              className="ml-auto"
+            >
+              <X size={17} />
+            </button>
+          </div>
+        )}
 
-          <form
-            onSubmit={submitHandler}
-            className="grid md:grid-cols-2 gap-6"
-          >
+        {success && (
+          <div className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+            <CheckCircle2 size={18} />
+            {success}
+          </div>
+        )}
 
-            {/* Interview Title */}
+        {/* SEARCH */}
+        <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="relative">
+            <Search
+              size={19}
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            />
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Interview Title
-              </label>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search by job title, client or location..."
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pl-12 pr-4 text-sm text-gray-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+            />
+          </div>
+        </div>
 
-              <input
-                type="text"
-                name="title"
-                placeholder="e.g. Frontend Developer Interview"
-                value={form.title}
-                onChange={handleChange}
-                required
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
+        {/* JOB LIST */}
+        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+
+          <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
+            <h2 className="font-bold text-gray-900">
+              All Job Requirements
+            </h2>
+
+            <span className="rounded-lg bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+              {pagination.total} Jobs
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="flex min-h-64 flex-col items-center justify-center gap-3">
+              <Loader2 size={30} className="animate-spin text-emerald-600" />
+              <p className="text-sm text-gray-500">Loading jobs...</p>
             </div>
-
-
-            {/* Recruiter */}
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Recruiter Name
-              </label>
-
-              <input
-                type="text"
-                name="recruiter"
-                placeholder="Recruiter Name"
-                value={form.recruiter}
-                onChange={handleChange}
-                required
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
+          ) : jobs.length === 0 ? (
+            <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
+              <BriefcaseBusiness size={35} className="mb-3 text-gray-300" />
+              <h3 className="font-semibold text-gray-800">
+                No jobs found
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                Try another search or refresh the page.
+              </p>
             </div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {jobs.map((job) => (
+                <div
+                  key={job._id}
+                  className="flex flex-col gap-4 p-5 transition hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-bold text-gray-900">
+                        {job.jobTitle}
+                      </h3>
 
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          job.status === "Active"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : job.status === "Closed"
+                              ? "bg-gray-100 text-gray-600"
+                              : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
+                        {job.status || "Unknown"}
+                      </span>
+                    </div>
 
-            {/* Recruiter Role */}
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 size={15} />
+                        {job.clientName || "Client not specified"}
+                      </span>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Recruiter Role
-              </label>
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin size={15} />
+                        {job.location || "Location not specified"}
+                      </span>
 
-              <input
-                type="text"
-                name="role"
-                placeholder="e.g. HR Manager"
-                value={form.role}
-                onChange={handleChange}
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays size={15} />
+                        {formatDate(job.createdAt)}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                      {job.workMode && (
+                        <span className="rounded-md bg-gray-100 px-2.5 py-1 text-gray-600">
+                          {job.workMode}
+                        </span>
+                      )}
+
+                      {job.employmentType && (
+                        <span className="rounded-md bg-gray-100 px-2.5 py-1 text-gray-600">
+                          {job.employmentType}
+                        </span>
+                      )}
+
+                      {job.recruiterName && (
+                        <span className="rounded-md bg-blue-50 px-2.5 py-1 text-blue-700">
+                          Recruiter: {job.recruiterName}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <button
+                      onClick={() => setSelectedJob(job)}
+                      className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+                    >
+                      View Details
+                    </button>
+
+                    <button
+                      onClick={() => handleDelete(job)}
+                      disabled={deletingId === job._id}
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {deletingId === job._id ? (
+                        <Loader2 size={16} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={16} />
+                      )}
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
+          )}
 
+          {/* PAGINATION */}
+          {!loading && pagination.pages > 1 && (
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 px-5 py-4 sm:flex-row">
+              <p className="text-sm text-gray-500">
+                Page {page} of {pagination.pages}
+              </p>
 
-            {/* Company */}
+              <div className="flex gap-2">
+                <button
+                  disabled={page <= 1}
+                  onClick={() => setPage((previous) => previous - 1)}
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Previous
+                </button>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Company
-              </label>
-
-              <input
-                type="text"
-                name="company"
-                placeholder="Company Name"
-                value={form.company}
-                onChange={handleChange}
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
-            </div>
-
-
-            {/* Date */}
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Interview Date
-              </label>
-
-              <input
-                type="date"
-                name="date"
-                value={form.date}
-                onChange={handleChange}
-                required
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
-            </div>
-
-
-            {/* Time */}
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Interview Time
-              </label>
-
-              <input
-                type="text"
-                name="time"
-                placeholder="7:00 PM - 8:30 PM"
-                value={form.time}
-                onChange={handleChange}
-                required
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
-            </div>
-
-
-            {/* Duration */}
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Duration
-              </label>
-
-              <input
-                type="text"
-                name="duration"
-                placeholder="90 Minutes"
-                value={form.duration}
-                onChange={handleChange}
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
-            </div>
-
-
-            {/* Mode */}
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Interview Mode
-              </label>
-
-              <select
-                name="mode"
-                value={form.mode}
-                onChange={handleChange}
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              >
-                <option>Google Meet</option>
-                <option>Zoom</option>
-                <option>Offline</option>
-              </select>
-            </div>
-
-
-            {/* Price */}
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Price
-              </label>
-
-              <div className="relative">
-
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">
-                  ₹
-                </span>
-
-                <input
-                  type="number"
-                  name="price"
-                  placeholder="499"
-                  value={form.price}
-                  onChange={handleChange}
-                  required
-                  min="0"
-                  className="w-full bg-white border border-slate-200 p-4 pl-9 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-                />
-
+                <button
+                  disabled={page >= pagination.pages}
+                  onClick={() => setPage((previous) => previous + 1)}
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Next
+                </button>
               </div>
             </div>
-
-
-            {/* Total Seats */}
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Total Seats
-              </label>
-
-              <input
-                type="number"
-                name="totalSeats"
-                value={form.totalSeats}
-                onChange={handleChange}
-                min="1"
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
-            </div>
-
-
-            {/* Interview Link */}
-
-            <div className="md:col-span-2">
-
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Interview Link
-                <span className="text-slate-400 font-normal ml-1">
-                  (Optional)
-                </span>
-              </label>
-
-              <input
-                type="text"
-                name="interviewLink"
-                placeholder="https://meet.google.com/..."
-                value={form.interviewLink}
-                onChange={handleChange}
-                className="w-full bg-white border border-slate-200 p-4 rounded-xl text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/10"
-              />
-
-            </div>
-
-
-            {/* ================= SUBMIT BUTTON ================= */}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="md:col-span-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-300 text-white py-4 rounded-xl font-semibold transition shadow-sm flex items-center justify-center gap-2"
-            >
-
-              {loading && (
-                <span className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-              )}
-
-              {loading
-                ? "Creating..."
-                : "Create Interview Slot"}
-
-            </button>
-
-          </form>
-
+          )}
         </div>
-
       </div>
 
+      {/* JOB DETAILS MODAL */}
+      {selectedJob && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
+            <div className="sticky top-0 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+              <h2 className="font-bold text-gray-900">Job Details</h2>
+
+              <button
+                onClick={() => setSelectedJob(null)}
+                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="space-y-5 p-6">
+              <div>
+                <h3 className="text-xl font-bold text-gray-900">
+                  {selectedJob.jobTitle}
+                </h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  {selectedJob.clientName || "Client not specified"}
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  ["Location", selectedJob.location],
+                  ["Work Mode", selectedJob.workMode],
+                  ["Employment Type", selectedJob.employmentType],
+                  ["Experience", `${selectedJob.experienceMin ?? 0} - ${selectedJob.experienceMax ?? 0} years`],
+                  ["Pay Rate", selectedJob.payRate ? `${selectedJob.currency || ""} ${selectedJob.payRate} ${selectedJob.rateType || ""}` : "Not specified"],
+                  ["Openings", selectedJob.openings],
+                  ["Priority", selectedJob.priority],
+                  ["Status", selectedJob.status],
+                  ["Recruiter", selectedJob.recruiterName],
+                  ["Created", formatDate(selectedJob.createdAt)],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-xl bg-gray-50 p-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                      {label}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-gray-800">
+                      {value || "Not specified"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div>
+                <h4 className="mb-2 text-sm font-bold text-gray-900">
+                  Required Skills
+                </h4>
+                <div className="flex flex-wrap gap-2">
+                  {(selectedJob.requiredSkills || []).map((skill, index) => (
+                    <span
+                      key={index}
+                      className="rounded-md bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-700"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                  {(!selectedJob.requiredSkills ||
+                    selectedJob.requiredSkills.length === 0) && (
+                    <span className="text-sm text-gray-500">Not specified</span>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <h4 className="mb-2 text-sm font-bold text-gray-900">
+                  Job Description
+                </h4>
+                <div className="whitespace-pre-wrap rounded-xl bg-gray-50 p-4 text-sm leading-7 text-gray-600">
+                  {selectedJob.jobDescription || "No description available."}
+                </div>
+              </div>
+
+              <button
+                onClick={() => handleDelete(selectedJob)}
+                disabled={deletingId === selectedJob._id}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-red-700 disabled:opacity-50"
+              >
+                <Trash2 size={17} />
+                {deletingId === selectedJob._id ? "Deleting..." : "Delete This Job"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-

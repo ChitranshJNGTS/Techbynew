@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 320" width="100%" height="100%">
+  <defs>
+    
+    <linearGradient id="tbGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#04c475" />
+      <stop offset="50%" stop-color="#0b8779" />
+      <stop offset="100%" stop-color="#0c3c4f" />
+    </linearGradient>
+
+    <linearGradient id="bCurveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#04c777" />
+      <stop offset="55%" stop-color="#05a373" />
+      <stop offset="100%" stop-color="#0d4e5e" />
+    </linearGradient>
+
+    <linearGradient id="byGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#079a6c" />
+      <stop offset="100%" stop-color="#04c878" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="1120" height="320" fill="#0d1b26" />
+
+  
+  <g id="icon-tb" transform="translate(20, 10)">
+    
+    <rect x="65" y="138" width="28" height="28" rx="5" fill="#0c3b4c" />
+    <rect x="36" y="172" width="19" height="19" rx="4" fill="#0c3b4c" />
+    <rect x="59" y="203" width="26" height="26" rx="5" fill="#04c677" />
+
+    
+    <path d="M 75 55 L 222 55 L 194 92 L 152 92 L 152 212 L 113 255 L 113 92 L 45 92 Z" fill="url(#tbGradient)" />
+
+    
+    <path d="M 229 63 L 245 63 C 272 63 292 78 292 104 C 292 124 281 138 264 145 C 287 152 301 170 301 195 C 301 230 274 252 234 252 L 136 252 L 169 216 L 231 216 C 249 216 261 206 261 191 C 261 176 249 167 230 167 L 182 167 L 201 134 L 229 134 C 245 134 254 125 254 112 C 254 99 245 92 229 92 L 207 92 Z" fill="url(#bCurveGradient)" />
+  </g>
+
+  
+  <g id="wordmark" font-family="&#39;Montserrat&#39;, &#39;Poppins&#39;, &#39;Inter&#39;, &#39;Segoe UI&#39;, Arial, sans-serif" font-weight="800" font-size="162" letter-spacing="-4">
+    
+    <text x="348" y="228" fill="#FFFFFF">Tech</text>
+    
+    <text x="748" y="228" fill="url(#byGradient)">By</text>
+  </g>
+</svg>

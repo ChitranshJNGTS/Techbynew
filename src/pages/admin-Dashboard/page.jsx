@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import AdminRequirementMail from "../../components/AdminRequirementMail";
 import {
   FaTachometerAlt,
   FaBriefcase,
@@ -7,6 +8,7 @@ import {
   FaClipboardList,
   FaSignOutAlt,
   FaTruck,
+  FaEnvelope,
   FaShoppingCart,
   FaHeadset,
   FaNewspaper,
@@ -66,7 +68,10 @@ const AdminDashboard = () => {
       name: "Create Interview",
       icon: <FaVideo />,
     },
-
+{
+  name: "Requirement Mail",
+  icon: <FaEnvelope />,
+},
     {
       name: "Help & Support",
       icon: <FaHeadset />,
@@ -98,6 +103,9 @@ const AdminDashboard = () => {
       case "Create Interview":
         return <AdminCreateInterview />;
 
+case "Requirement Mail":
+  return <AdminRequirementMail />;
+  
       case "Dashboard":
         return (
           <div>
