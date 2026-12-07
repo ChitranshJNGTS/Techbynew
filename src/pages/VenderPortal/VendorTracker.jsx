@@ -931,6 +931,31 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import React, { useEffect, useState } from "react";
 import {
   Link,
@@ -997,9 +1022,13 @@ const getClientName = (job) => {
 
 // Only use the official recruiter work email fields.
 const getRecruiterEmail = (job) => {
-  return String(
-    job?.workEmail || job?.recruiterWorkEmail || ""
-  ).trim();
+  const email =
+    job?.workEmail ||
+    job?.recruiterWorkEmail ||
+    job?.recruiterEmail ||
+    "";
+
+  return String(email).trim().toLowerCase();
 };
 
 const getSkills = (job) => {
@@ -1260,127 +1289,116 @@ export default function VendorJobDetails() {
   // FETCH JOB DETAILS
   // ==========================================
 
-  useEffect(() => {
-    let isMounted = true;
+  
+useEffect(() => {
+  let isMounted = true;
 
-    const fetchJobDetails = async () => {
-      const stateJob = location.state?.job;
+  const fetchJobDetails = async () => {
+    try {
+      setJobLoading(true);
+      setJobError("");
 
-      // Use job already passed from the jobs listing.
-      if (
-        stateJob &&
-        String(getJobId(stateJob)) === String(jobId)
-      ) {
-        setJob(stateJob);
-        setJobError("");
-        setJobLoading(false);
-        return;
+      const API_BASE_URL = (
+        import.meta.env.VITE_API_URL || "http://localhost:5050"
+      ).replace(/\/+$/, "");
+
+      const API_URL = `${API_BASE_URL}/recruiter/jobs/public`;
+
+      const firstResponse = await fetch(
+        `${API_URL}?page=1&limit=100`
+      );
+
+      const firstData = await firstResponse.json();
+
+      if (!firstResponse.ok || !firstData.success) {
+        throw new Error(
+          firstData.message || "Unable to fetch job details."
+        );
       }
 
-      try {
-        setJobLoading(true);
-        setJobError("");
-        setJob(null);
+      let allJobs = firstData.jobs || [];
 
-        const API_BASE_URL =
-          import.meta.env.VITE_API_URL ||
-          "http://localhost:5050";
+      let foundJob = allJobs.find(
+        (item) =>
+          String(item._id || item.id) === String(jobId)
+      );
 
-        const API_URL = `${API_BASE_URL}/recruiter/jobs/public`;
+      const totalPages =
+        Number(firstData.pagination?.pages) || 1;
 
-        // First page
-        const firstResponse = await fetch(
-          `${API_URL}?page=1&limit=100`
+      if (!foundJob && totalPages > 1) {
+        const remainingPages = await Promise.all(
+          Array.from(
+            { length: totalPages - 1 },
+            (_, index) =>
+              fetch(
+                `${API_URL}?page=${index + 2}&limit=100`
+              ).then(async (response) => {
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                  throw new Error(
+                    data.message || "Unable to fetch jobs."
+                  );
+                }
+
+                return data.jobs || [];
+              })
+          )
         );
 
-        const firstData = await firstResponse.json();
+        allJobs = [...allJobs, ...remainingPages.flat()];
 
-        if (!firstResponse.ok || !firstData.success) {
-          throw new Error(
-            firstData.message ||
-              "Unable to fetch job details."
-          );
-        }
-
-        let allJobs = firstData.jobs || [];
-
-        let foundJob = allJobs.find(
+        foundJob = allJobs.find(
           (item) =>
             String(item._id || item.id) === String(jobId)
         );
-
-        const totalPages =
-          Number(firstData.pagination?.pages) || 1;
-
-        // Search remaining pages if not found.
-        if (!foundJob && totalPages > 1) {
-          const remainingPages = await Promise.all(
-            Array.from(
-              { length: totalPages - 1 },
-              (_, index) =>
-                fetch(
-                  `${API_URL}?page=${index + 2}&limit=100`
-                ).then(async (response) => {
-                  const data = await response.json();
-
-                  if (!response.ok || !data.success) {
-                    throw new Error(
-                      data.message || "Unable to fetch jobs."
-                    );
-                  }
-
-                  return data.jobs || [];
-                })
-            )
-          );
-
-          allJobs = [
-            ...allJobs,
-            ...remainingPages.flat(),
-          ];
-
-          foundJob = allJobs.find(
-            (item) =>
-              String(item._id || item.id) === String(jobId)
-          );
-        }
-
-        if (!foundJob) {
-          throw new Error(
-            "This job may have been removed or is no longer available."
-          );
-        }
-
-        if (isMounted) {
-          setJob(foundJob);
-        }
-      } catch (error) {
-        console.error("Job details error:", error);
-
-        if (isMounted) {
-          setJob(null);
-          setJobError(
-            error.message || "Unable to load job details."
-          );
-        }
-      } finally {
-        if (isMounted) {
-          setJobLoading(false);
-        }
       }
-    };
 
-    if (jobId) {
-      fetchJobDetails();
-    } else {
-      setJobError("Invalid job URL.");
-      setJobLoading(false);
+      if (!foundJob) {
+        throw new Error(
+          "This job may have been removed or is no longer available."
+        );
+      }
+
+      if (isMounted) {
+        console.log("LATEST JOB FROM API:", foundJob);
+        console.log("RECRUITER EMAIL:", {
+          workEmail: foundJob.workEmail,
+          recruiterWorkEmail: foundJob.recruiterWorkEmail,
+          recruiterEmail: foundJob.recruiterEmail,
+        });
+
+        setJob(foundJob);
+      }
+    } catch (error) {
+      console.error("Job details error:", error);
+
+      if (isMounted) {
+        setJob(null);
+        setJobError(
+          error.message || "Unable to load job details."
+        );
+      }
+    } finally {
+      if (isMounted) {
+        setJobLoading(false);
+      }
     }
+  };
 
-    return () => {
-      isMounted = false;
-    };
-  }, [jobId, location.state]);
+  if (jobId) {
+    fetchJobDetails();
+  } else {
+    setJobError("Invalid job URL.");
+    setJobLoading(false);
+  }
+
+  return () => {
+    isMounted = false;
+  };
+}, [jobId]);
+
 
   // ==========================================
   // LOADING SCREEN

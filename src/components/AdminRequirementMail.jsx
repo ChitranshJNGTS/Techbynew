@@ -666,7 +666,7 @@ const AdminRequirementMail = () => {
 
                 {/* RECIPIENTS */}
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-slate-700">
+                  <label className="mb-2 block text-sm font-semibold text-slate-900">
                     Recipient Email Addresses <span className="text-red-500">*</span>
                   </label>
 
@@ -676,7 +676,7 @@ const AdminRequirementMail = () => {
                     value={recipients}
                     onChange={(event) => setRecipients(event.target.value)}
                     placeholder={"vendor1@example.com\nvendor2@example.com"}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
+                    className="w-full rounded-xl border text-slate-900 border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
                   />
 
                   <p className="mt-1.5 text-xs text-slate-400">
@@ -695,7 +695,7 @@ const AdminRequirementMail = () => {
                     value={cc}
                     onChange={(event) => setCc(event.target.value)}
                     placeholder="manager@example.com"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
+                    className="w-full rounded-xl text-slate-900 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
                   />
                 </div>
 
@@ -710,7 +710,7 @@ const AdminRequirementMail = () => {
                     type="text"
                     value={subject}
                     onChange={(event) => setSubject(event.target.value)}
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
+                    className="w-full rounded-xl text-slate-900 border border-slate-200 px-4 py-3 text-sm outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
                   />
                 </div>
 
@@ -724,7 +724,7 @@ const AdminRequirementMail = () => {
                     <button
                       type="button"
                       onClick={() => setShowPreview((value) => !value)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                      className="inline-flex items-center text-slate-900 gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
                     >
                       <Eye size={14} />
                       {showPreview ? "Edit Message" : "Preview"}
@@ -741,7 +741,7 @@ const AdminRequirementMail = () => {
                       rows={14}
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm leading-6 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
+                      className="w-full rounded-xl text-slate-900 border border-slate-200 px-4 py-3 text-sm leading-6 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-50"
                     />
                   )}
                 </div>

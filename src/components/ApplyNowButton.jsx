@@ -7,16 +7,14 @@ import {
   FileText,
   User,
   Mail,
-  Phone,
-  MapPin,
   BriefcaseBusiness,
   ShieldCheck,
   LoaderCircle,
   CheckCircle2,
   AlertCircle,
   Send,
-  ArrowLeft,
   Sparkles,
+  Building2,
 } from "lucide-react";
 
 const API_BASE_URL = (
@@ -27,16 +25,16 @@ const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
 const initialForm = {
   fullName: "",
-  email: "",
-  phone: "",
-  currentLocation: "",
+  openToRelocate: "",
   visaStatus: "",
-  experience: "",
+  vendorName: "",
+  vendorEmail: "",
 };
 
 export default function ApplyNowButton({
   jobId,
   jobTitle = "this position",
+  recruiterName = "Recruitment Team",
   recruiterEmail,
   className = "",
 }) {
@@ -53,7 +51,6 @@ export default function ApplyNowButton({
     String(recruiterEmail || "").trim()
   );
 
-  // Lock background scrolling while modal is open.
   useEffect(() => {
     if (!isOpen) return;
 
@@ -140,9 +137,39 @@ export default function ApplyNowButton({
     }
 
     if (!hasRecruiterEmail) {
-      setError(
-        "Applications are currently unavailable because the recruiter email is missing."
-      );
+      setError("Recruiter email is unavailable for this job.");
+      return;
+    }
+
+    if (!form.fullName.trim()) {
+      setError("Please enter the candidate's full name.");
+      return;
+    }
+
+    if (!form.openToRelocate) {
+      setError("Please select relocation availability.");
+      return;
+    }
+
+    if (!form.visaStatus) {
+      setError("Please select the candidate's visa status.");
+      return;
+    }
+
+    if (!form.vendorName.trim()) {
+      setError("Please enter the vendor name.");
+      return;
+    }
+
+    if (!form.vendorEmail.trim()) {
+      setError("Please enter the vendor email.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(form.vendorEmail.trim())) {
+      setError("Please enter a valid vendor email address.");
       return;
     }
 
@@ -158,14 +185,10 @@ export default function ApplyNowButton({
 
       formData.append("jobId", jobId);
       formData.append("fullName", form.fullName.trim());
-      formData.append("email", form.email.trim());
-      formData.append("phone", form.phone.trim());
-      formData.append(
-        "currentLocation",
-        form.currentLocation.trim()
-      );
+      formData.append("openToRelocate", form.openToRelocate);
       formData.append("visaStatus", form.visaStatus);
-      formData.append("experience", form.experience.trim());
+      formData.append("vendorName", form.vendorName.trim());
+      formData.append("vendorEmail", form.vendorEmail.trim().toLowerCase());
       formData.append("resume", resume);
 
       const response = await fetch(
@@ -197,7 +220,6 @@ export default function ApplyNowButton({
   };
 
   const modal = (
-    // BACKGROUND OVERLAY
     <div
       className="fixed inset-0 z-[999999] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-md sm:p-6"
       role="dialog"
@@ -209,10 +231,10 @@ export default function ApplyNowButton({
         }
       }}
     >
-      {/* CENTERED MODAL */}
       <div className="relative flex max-h-[94dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950 shadow-2xl shadow-black/30 sm:rounded-3xl">
 
         {/* HEADER */}
+
         <header className="relative z-20 flex shrink-0 items-center justify-between gap-4 border-b border-white/10 bg-[#081B17] px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-white">
@@ -241,11 +263,11 @@ export default function ApplyNowButton({
           </button>
         </header>
 
-        {/* SCROLLABLE MODAL CONTENT */}
+        {/* CONTENT */}
+
         <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6 sm:py-7 lg:px-8">
 
           {success ? (
-            /* SUCCESS SCREEN */
             <div className="my-auto flex flex-1 items-center justify-center py-8">
               <div className="w-full max-w-xl rounded-3xl border border-white/10 bg-white p-7 text-center shadow-2xl sm:p-12">
                 <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
@@ -257,10 +279,10 @@ export default function ApplyNowButton({
                 </h1>
 
                 <p className="mt-3 text-sm leading-7 text-slate-500">
-                  The candidate's details and resume have been
-                  successfully submitted to the recruiter for
+                  The candidate's details, vendor information and resume
+                  have been successfully submitted to the recruiter for{" "}
                   <strong className="text-slate-800">
-                    {" "}{jobTitle}
+                    {jobTitle}
                   </strong>.
                 </p>
 
@@ -277,8 +299,7 @@ export default function ApplyNowButton({
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-emerald-800">
-                        The recruiter can now review the candidate
-                        profile and attached resume.
+                        Your application has been emailed to the recruiter.
                       </p>
                     </div>
                   </div>
@@ -299,10 +320,9 @@ export default function ApplyNowButton({
             </div>
           ) : (
             <>
-              {/* PAGE INTRO */}
-              <div className="mb-6">
-          
+              {/* INTRO */}
 
+              <div className="mb-6">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                     <Sparkles size={13} />
@@ -322,14 +342,15 @@ export default function ApplyNowButton({
                 </h1>
 
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-                  Complete the candidate information below and
-                  upload their latest resume.
+                  Enter the candidate's information, vendor contact details
+                  and attach their latest resume.
                 </p>
               </div>
 
               <div className="grid flex-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-7">
 
-                {/* APPLICATION FORM */}
+                {/* FORM */}
+
                 <form
                   onSubmit={handleSubmit}
                   className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
@@ -346,7 +367,7 @@ export default function ApplyNowButton({
                         </h2>
 
                         <p className="mt-1 text-xs text-slate-400">
-                          Enter accurate candidate details
+                          Enter the candidate's basic details
                         </p>
                       </div>
                     </div>
@@ -354,7 +375,8 @@ export default function ApplyNowButton({
 
                   <div className="space-y-5 p-5 sm:p-7">
 
-                    {/* JOB TITLE */}
+                    {/* JOB */}
+
                     <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
                       <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                         Applying For
@@ -365,35 +387,178 @@ export default function ApplyNowButton({
                       </p>
                     </div>
 
-                    {/* NAME AND EMAIL */}
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    {/* RECRUITER */}
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Recruiter Contact
+                      </p>
+
+                      <div className="mt-3 flex items-start gap-3">
+                        <User
+                          size={17}
+                          className="mt-0.5 shrink-0 text-emerald-600"
+                        />
+
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-500">
+                            Recruiter Name
+                          </p>
+
+                          <p className="mt-1 text-sm font-bold text-slate-900">
+                            {recruiterName || "Recruitment Team"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex items-start gap-3">
+                        <Mail
+                          size={17}
+                          className="mt-0.5 shrink-0 text-emerald-600"
+                        />
+
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-500">
+                            Recruiter Email
+                          </p>
+
+                          <p className="mt-1 break-all text-sm font-semibold text-slate-800">
+                            {recruiterEmail || "Email unavailable"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* CANDIDATE NAME */}
+
+                    <div>
+                      <label className="mb-2 block text-xs font-bold text-slate-700">
+                        Candidate Full Name *
+                      </label>
+
+                      <div className="relative">
+                        <User
+                          size={17}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                        />
+
+                        <input
+                          type="text"
+                          name="fullName"
+                          value={form.fullName}
+                          onChange={handleChange}
+                          required
+                          maxLength={100}
+                          placeholder="Enter candidate full name"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                        />
+                      </div>
+                    </div>
+
+                    {/* RELOCATION */}
+
+                    <div>
+                      <label className="mb-2 block text-xs font-bold text-slate-700">
+                        Open to Relocate? *
+                      </label>
+
+                      <select
+                        name="openToRelocate"
+                        value={form.openToRelocate}
+                        onChange={handleChange}
+                        required
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                      >
+                        <option value="">Select an option</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                      </select>
+                    </div>
+
+                    {/* VISA */}
+
+                    <div>
+                      <label className="mb-2 block text-xs font-bold text-slate-700">
+                        Work Authorization / Visa *
+                      </label>
+
+                      <div className="relative">
+                        <ShieldCheck
+                          size={17}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                        />
+
+                        <select
+                          name="visaStatus"
+                          value={form.visaStatus}
+                          onChange={handleChange}
+                          required
+                          className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                        >
+                          <option value="">Select visa status</option>
+                          <option value="US Citizen">US Citizen</option>
+                          <option value="Green Card">Green Card</option>
+                          <option value="H1B">H1B</option>
+                          <option value="H4 EAD">H4 EAD</option>
+                          <option value="L2 EAD">L2 EAD</option>
+                          <option value="OPT">OPT</option>
+                          <option value="CPT">CPT</option>
+                          <option value="Other">Other</option>
+                          <option value="Not Specified">Not Specified</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* VENDOR INFORMATION */}
+
+                    <div className="border-t border-slate-100 pt-5">
+                      <div className="mb-4 flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                          <Building2 size={20} />
+                        </div>
+
+                        <div>
+                          <h2 className="text-base font-extrabold text-slate-900">
+                            Vendor Information
+                          </h2>
+
+                          <p className="mt-1 text-xs text-slate-400">
+                            Your company contact details
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* VENDOR NAME */}
+
                       <div>
                         <label className="mb-2 block text-xs font-bold text-slate-700">
-                          Candidate Full Name *
+                          Vendor Name *
                         </label>
 
                         <div className="relative">
-                          <User
+                          <Building2
                             size={17}
                             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                           />
 
                           <input
                             type="text"
-                            name="fullName"
-                            value={form.fullName}
+                            name="vendorName"
+                            value={form.vendorName}
                             onChange={handleChange}
                             required
-                            maxLength={100}
-                            placeholder="Enter full name"
+                            maxLength={150}
+                            placeholder="Enter vendor / company name"
                             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
                           />
                         </div>
                       </div>
 
-                      <div>
+                      {/* VENDOR EMAIL */}
+
+                      <div className="mt-5">
                         <label className="mb-2 block text-xs font-bold text-slate-700">
-                          Email Address *
+                          Vendor Email *
                         </label>
 
                         <div className="relative">
@@ -404,129 +569,20 @@ export default function ApplyNowButton({
 
                           <input
                             type="email"
-                            name="email"
-                            value={form.email}
+                            name="vendorEmail"
+                            value={form.vendorEmail}
                             onChange={handleChange}
                             required
                             maxLength={254}
-                            placeholder="candidate@example.com"
+                            placeholder="Enter vendor email address"
                             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
                           />
                         </div>
                       </div>
                     </div>
 
-                    {/* PHONE AND LOCATION */}
-                    <div className="grid gap-5 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-2 block text-xs font-bold text-slate-700">
-                          Contact Number *
-                        </label>
+                    {/* RESUME */}
 
-                        <div className="relative">
-                          <Phone
-                            size={17}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                          />
-
-                          <input
-                            type="tel"
-                            name="phone"
-                            value={form.phone}
-                            onChange={handleChange}
-                            required
-                            maxLength={25}
-                            placeholder="Enter phone number"
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-xs font-bold text-slate-700">
-                          Current Location *
-                        </label>
-
-                        <div className="relative">
-                          <MapPin
-                            size={17}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                          />
-
-                          <input
-                            type="text"
-                            name="currentLocation"
-                            value={form.currentLocation}
-                            onChange={handleChange}
-                            required
-                            maxLength={150}
-                            placeholder="City, State, Country"
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* VISA AND EXPERIENCE */}
-                    <div className="grid gap-5 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-2 block text-xs font-bold text-slate-700">
-                          Work Authorization / Visa *
-                        </label>
-
-                        <div className="relative">
-                          <ShieldCheck
-                            size={17}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                          />
-
-                          <select
-                            name="visaStatus"
-                            value={form.visaStatus}
-                            onChange={handleChange}
-                            required
-                            className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-800 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
-                          >
-                            <option value="">Select visa status</option>
-                            <option value="US Citizen">US Citizen</option>
-                            <option value="Green Card">Green Card</option>
-                            <option value="H1B">H1B</option>
-                            <option value="H4 EAD">H4 EAD</option>
-                            <option value="L2 EAD">L2 EAD</option>
-                            <option value="OPT">OPT</option>
-                            <option value="CPT">CPT</option>
-                            <option value="Other">Other</option>
-                            <option value="Not Specified">Not Specified</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="mb-2 block text-xs font-bold text-slate-700">
-                          Total Experience *
-                        </label>
-
-                        <div className="relative">
-                          <BriefcaseBusiness
-                            size={17}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                          />
-
-                          <input
-                            type="text"
-                            name="experience"
-                            value={form.experience}
-                            onChange={handleChange}
-                            required
-                            maxLength={50}
-                            placeholder="e.g. 5 Years"
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* RESUME UPLOAD */}
                     <div>
                       <label className="mb-2 block text-xs font-bold text-slate-700">
                         Upload Candidate Resume *
@@ -582,7 +638,8 @@ export default function ApplyNowButton({
                       </button>
                     </div>
 
-                    {/* ERROR MESSAGE */}
+                    {/* ERROR */}
+
                     {error && (
                       <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4">
                         <AlertCircle
@@ -596,11 +653,12 @@ export default function ApplyNowButton({
                       </div>
                     )}
 
-                    {/* SUBMIT BUTTON */}
+                    {/* SUBMIT */}
+
                     <div className="border-t border-slate-100 pt-5">
                       <button
                         type="submit"
-                        disabled={loading || !hasRecruiterEmail}
+                        disabled={loading || !hasRecruiterEmail || !jobId}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-4 text-sm font-extrabold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {loading ? (
@@ -627,7 +685,8 @@ export default function ApplyNowButton({
                   </div>
                 </form>
 
-                {/* RIGHT INFORMATION PANEL */}
+                {/* RIGHT PANEL */}
+
                 <aside className="space-y-5 lg:sticky lg:top-0">
                   <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#102820] p-5 text-white sm:p-6">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
@@ -669,19 +728,25 @@ export default function ApplyNowButton({
                           number: "01",
                           title: "Enter candidate details",
                           description:
-                            "Provide accurate contact and professional information.",
+                            "Provide the candidate's name, relocation preference and visa status.",
                         },
                         {
                           number: "02",
-                          title: "Upload resume",
+                          title: "Enter vendor information",
                           description:
-                            "Attach the latest candidate resume in PDF, DOC or DOCX format.",
+                            "Provide your vendor company name and contact email.",
                         },
                         {
                           number: "03",
+                          title: "Upload resume",
+                          description:
+                            "Attach the latest resume in PDF, DOC or DOCX format.",
+                        },
+                        {
+                          number: "04",
                           title: "Submit application",
                           description:
-                            "TechBy forwards the application to the job's official recruiter email.",
+                            "TechBy forwards all details and the resume to the recruiter's email.",
                         },
                       ].map((step) => (
                         <div key={step.number} className="flex gap-3">
@@ -713,9 +778,9 @@ export default function ApplyNowButton({
                     </div>
 
                     <p className="mt-2 text-xs leading-6 text-emerald-800">
-                      Your resume is attached to the application email
-                      sent through TechBy. The application form does not
-                      create a candidate account.
+                      The candidate's resume, candidate details and vendor
+                      contact information will be included in the application
+                      email sent to the recruiter.
                     </p>
                   </div>
                 </aside>
@@ -725,6 +790,7 @@ export default function ApplyNowButton({
         </main>
 
         {/* FOOTER */}
+
         <footer className="shrink-0 border-t border-white/10 bg-[#081B17] px-4 py-3 text-center">
           <p className="text-[10px] font-medium text-slate-500">
             © {new Date().getFullYear()} TechBy. Recruitment made simpler.
@@ -736,7 +802,6 @@ export default function ApplyNowButton({
 
   return (
     <>
-      {/* APPLY NOW BUTTON */}
       <button
         type="button"
         disabled={!hasRecruiterEmail || !jobId}
@@ -772,7 +837,6 @@ export default function ApplyNowButton({
         </span>
       </button>
 
-      {/* RENDER MODAL OUTSIDE PARENT CONTAINERS */}
       {isOpen && createPortal(modal, document.body)}
     </>
   );

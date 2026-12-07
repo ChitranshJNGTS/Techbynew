@@ -39,6 +39,7 @@ const RecruiterDashboard = () => {
   const [logoutError, setLogoutError] = useState("");
 
   const [profileLoading, setProfileLoading] = useState(true);
+
   const [profile, setProfile] = useState({
     name: "Recruiter",
     role: "US IT Recruiter",
@@ -91,7 +92,9 @@ const RecruiterDashboard = () => {
     },
   ];
 
-  const allMenuItems = menuItems.flatMap((section) => section.items);
+  const allMenuItems = menuItems.flatMap(
+    (section) => section.items
+  );
 
   const activeItem = allMenuItems.find((item) =>
     item.end
@@ -101,6 +104,7 @@ const RecruiterDashboard = () => {
   );
 
   const activeMenu = activeItem?.name || "Overview";
+
   const pageDescription =
     activeItem?.description || "Your recruitment overview";
 
@@ -149,7 +153,8 @@ const RecruiterDashboard = () => {
           );
         }
 
-        const recruiter = data.recruiter || data.data?.recruiter;
+        const recruiter =
+          data.recruiter || data.data?.recruiter;
 
         if (!recruiter) {
           throw new Error("Recruiter profile not found.");
@@ -181,7 +186,9 @@ const RecruiterDashboard = () => {
           });
         }
       } finally {
-        if (isMounted) setProfileLoading(false);
+        if (isMounted) {
+          setProfileLoading(false);
+        }
       }
     });
 
@@ -210,10 +217,14 @@ const RecruiterDashboard = () => {
       localStorage.removeItem("recruiterActiveMenu");
 
       setShowLogoutModal(false);
+
       navigate("/recruiter/login", { replace: true });
     } catch (error) {
       console.error("Recruiter logout error:", error);
-      setLogoutError("Unable to sign out. Please try again.");
+
+      setLogoutError(
+        "Unable to sign out. Please try again."
+      );
     } finally {
       setLogoutLoading(false);
     }
@@ -222,7 +233,8 @@ const RecruiterDashboard = () => {
   // SIDEBAR CONTENT
   const SidebarContent = () => (
     <>
-      <div className="h-[76px] shrink-0 px-5 flex items-center justify-between border-b border-slate-200">
+      {/* SIDEBAR HEADER */}
+      <div className="h-[76px] shrink-0 px-5 flex items-center justify-between border-b border-slate-800">
         <button
           onClick={() => navigate("/recruiter")}
           className="flex flex-col items-start"
@@ -232,24 +244,26 @@ const RecruiterDashboard = () => {
             alt="TechBy"
             className="h-9 w-auto max-w-[160px] object-contain"
           />
-          <span className="ml-3 text-[9px] font-extrabold uppercase tracking-[1.5px] text-emerald-700">
+
+          <span className="ml-3 text-[9px] font-extrabold uppercase tracking-[1.5px] text-emerald-400">
             Recruiter Management
           </span>
         </button>
 
         <button
           onClick={() => setSidebarOpen(false)}
-          className="lg:hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+          className="lg:hidden rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white"
           aria-label="Close navigation"
         >
           <X size={20} />
         </button>
       </div>
 
+      {/* SIDEBAR NAVIGATION */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-5">
         {menuItems.map((section) => (
           <div key={section.section} className="mb-6">
-            <p className="mb-2 px-3 text-[10px] font-extrabold tracking-[1.5px] text-slate-400">
+            <p className="mb-2 px-3 text-[10px] font-extrabold tracking-[1.5px] text-slate-500">
               {section.section}
             </p>
 
@@ -265,8 +279,8 @@ const RecruiterDashboard = () => {
                     className={({ isActive }) =>
                       `flex items-center justify-between rounded-xl px-3 py-2.5 text-[12px] font-bold transition ${
                         isActive
-                          ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/15"
-                          : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+                          ? "bg-emerald-600 text-white shadow-md shadow-emerald-950/30"
+                          : "text-slate-400 hover:bg-slate-800 hover:text-emerald-400"
                       }`
                     }
                   >
@@ -275,15 +289,20 @@ const RecruiterDashboard = () => {
                         <span className="flex items-center gap-3">
                           <span
                             className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                              isActive ? "bg-white/15" : "bg-slate-100"
+                              isActive
+                                ? "bg-white/15"
+                                : "bg-slate-800"
                             }`}
                           >
                             <Icon size={17} />
                           </span>
+
                           {item.name}
                         </span>
 
-                        {isActive && <ChevronRight size={16} />}
+                        {isActive && (
+                          <ChevronRight size={16} />
+                        )}
                       </>
                     )}
                   </NavLink>
@@ -294,8 +313,9 @@ const RecruiterDashboard = () => {
         ))}
       </nav>
 
-      <div className="shrink-0 border-t border-slate-200 p-3">
-        <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 p-2.5">
+      {/* SIDEBAR PROFILE */}
+      <div className="shrink-0 border-t border-slate-800 p-3">
+        <div className="flex items-center gap-2.5 rounded-xl border border-slate-800 bg-slate-900 p-2.5">
           {profile.avatar ? (
             <img
               src={profile.avatar}
@@ -310,9 +330,10 @@ const RecruiterDashboard = () => {
           )}
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-bold text-slate-800">
+            <p className="truncate text-[12px] font-bold text-slate-100">
               {profileLoading ? "Loading..." : profile.name}
             </p>
+
             <p className="mt-0.5 truncate text-[10px] text-slate-500">
               {profile.role}
             </p>
@@ -321,21 +342,22 @@ const RecruiterDashboard = () => {
           <button
             onClick={() => navigate("/recruiter/settings")}
             aria-label="Account settings"
-            className="rounded-lg p-2 text-slate-500 hover:bg-emerald-50 hover:text-emerald-700"
+            className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-emerald-400"
           >
             <UserCircle size={18} />
           </button>
         </div>
 
+        {/* LOGOUT BUTTON */}
         <button
           onClick={() => setShowLogoutModal(true)}
-          className="mt-2.5 flex w-full items-center gap-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-[12px] font-bold text-red-600 transition hover:bg-red-100"
+          className="mt-2.5 flex w-full items-center gap-3 rounded-xl border border-red-900/40 bg-red-950/30 px-3 py-2.5 text-[12px] font-bold text-red-400 transition hover:bg-red-950/60"
         >
           <LogOut size={17} />
           Sign out
         </button>
 
-        <p className="mt-3 text-center text-[9px] text-slate-400">
+        <p className="mt-3 text-center text-[9px] text-slate-600">
           © {new Date().getFullYear()} TechBy
         </p>
       </div>
@@ -344,6 +366,7 @@ const RecruiterDashboard = () => {
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-[#f5f7fb] font-sans text-slate-800">
+
       {/* MOBILE OVERLAY */}
       {sidebarOpen && (
         <button
@@ -354,10 +377,12 @@ const RecruiterDashboard = () => {
         />
       )}
 
-      {/* SIDEBAR */}
+      {/* SIDEBAR - DARK THEME */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:relative lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[250px] flex-col border-r border-slate-800 bg-[#111827] transition-transform duration-300 lg:relative lg:translate-x-0 ${
+          sidebarOpen
+            ? "translate-x-0"
+            : "-translate-x-full"
         }`}
       >
         <SidebarContent />
@@ -365,12 +390,14 @@ const RecruiterDashboard = () => {
 
       {/* MAIN AREA */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* HEADER */}
-        <header className="flex h-[66px] shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+
+        {/* TOP NAVBAR - DARK THEME */}
+        <header className="flex h-[66px] shrink-0 items-center justify-between border-b border-slate-800 bg-[#111827] px-4 sm:px-6">
+
           <div className="flex min-w-0 items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 lg:hidden"
+              className="rounded-lg border border-slate-700 p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
               aria-label="Open navigation"
             >
               <Menu size={19} />
@@ -378,11 +405,12 @@ const RecruiterDashboard = () => {
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="truncate text-[15px] font-bold text-slate-900 sm:text-[17px]">
+                <h1 className="truncate text-[15px] font-bold text-white sm:text-[17px]">
                   {activeMenu}
                 </h1>
-                <span className="hidden items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[9px] font-bold uppercase text-emerald-700 sm:inline-flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+
+                <span className="hidden items-center gap-1 rounded-md border border-emerald-900/50 bg-emerald-950/50 px-2 py-1 text-[9px] font-bold uppercase text-emerald-400 sm:inline-flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                   Workspace
                 </span>
               </div>
@@ -393,10 +421,16 @@ const RecruiterDashboard = () => {
             </div>
           </div>
 
+          {/* NAVBAR RIGHT */}
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 md:flex">
-              <ShieldCheck size={15} className="text-emerald-600" />
-              <span className="text-[10px] font-semibold text-slate-600">
+
+            <div className="hidden items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 md:flex">
+              <ShieldCheck
+                size={15}
+                className="text-emerald-400"
+              />
+
+              <span className="text-[10px] font-semibold text-slate-400">
                 Secure Workspace
               </span>
             </div>
@@ -410,51 +444,64 @@ const RecruiterDashboard = () => {
                   src={profile.avatar}
                   alt="Profile"
                   referrerPolicy="no-referrer"
-                  className="h-9 w-9 rounded-lg border border-slate-200 object-cover"
+                  className="h-9 w-9 rounded-lg border border-slate-700 object-cover"
                 />
               ) : (
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-100 bg-emerald-50 text-xs font-bold text-emerald-700">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-900/50 bg-emerald-950 text-xs font-bold text-emerald-400">
                   {initials}
                 </div>
               )}
 
               <div className="hidden sm:block">
-                <p className="max-w-[140px] truncate text-[11px] font-bold text-slate-800">
+                <p className="max-w-[140px] truncate text-[11px] font-bold text-slate-100">
                   {profileLoading ? "Loading..." : profile.name}
                 </p>
-                <p className="text-[9px] text-slate-500">{profile.role}</p>
+
+                <p className="text-[9px] text-slate-500">
+                  {profile.role}
+                </p>
               </div>
 
-              <ChevronRight size={14} className="hidden text-slate-400 sm:block" />
+              <ChevronRight
+                size={14}
+                className="hidden text-slate-500 sm:block"
+              />
             </button>
           </div>
         </header>
 
-        {/* PAGE CONTENT */}
+        {/* PAGE CONTENT - ORIGINAL LIGHT THEME */}
         <main className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
           <div className="mx-auto min-h-full w-full max-w-[1800px] p-3 sm:p-5 lg:p-6">
             <Outlet />
           </div>
 
+          {/* ORIGINAL FOOTER - UNCHANGED */}
           <footer className="flex min-h-[45px] flex-col items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 py-3 sm:flex-row">
             <p className="text-[9px] text-slate-400">
               © {new Date().getFullYear()} TechBy Consultancy Services. All rights reserved.
             </p>
 
             <div className="flex items-center gap-1.5 text-[9px] text-slate-400">
-              <ShieldCheck size={12} className="text-emerald-600" />
+              <ShieldCheck
+                size={12}
+                className="text-emerald-600"
+              />
               Secure Recruitment Workspace
             </div>
           </footer>
         </main>
       </div>
 
-      {/* LOGOUT MODAL */}
+      {/* LOGOUT MODAL - ORIGINAL LIGHT THEME */}
       {showLogoutModal && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget && !logoutLoading) {
+            if (
+              e.target === e.currentTarget &&
+              !logoutLoading
+            ) {
               setShowLogoutModal(false);
               setLogoutError("");
             }
@@ -476,8 +523,14 @@ const RecruiterDashboard = () => {
 
               {logoutError && (
                 <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-100 bg-red-50 p-3">
-                  <AlertCircle size={15} className="mt-0.5 shrink-0 text-red-500" />
-                  <p className="text-[11px] text-red-600">{logoutError}</p>
+                  <AlertCircle
+                    size={15}
+                    className="mt-0.5 shrink-0 text-red-500"
+                  />
+
+                  <p className="text-[11px] text-red-600">
+                    {logoutError}
+                  </p>
                 </div>
               )}
 
@@ -500,7 +553,10 @@ const RecruiterDashboard = () => {
                 >
                   {logoutLoading ? (
                     <>
-                      <LoaderCircle size={14} className="animate-spin" />
+                      <LoaderCircle
+                        size={14}
+                        className="animate-spin"
+                      />
                       Signing out...
                     </>
                   ) : (
@@ -514,7 +570,10 @@ const RecruiterDashboard = () => {
             </div>
 
             <div className="flex items-center justify-center gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 text-[9px] text-slate-500">
-              <ShieldCheck size={12} className="text-emerald-600" />
+              <ShieldCheck
+                size={12}
+                className="text-emerald-600"
+              />
               Your account security is important to us.
             </div>
           </div>

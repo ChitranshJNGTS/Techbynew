@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import AdminRequirementMail from "../../components/AdminRequirementMail";
+import logo from "../../assets/logo.png";
 import {
   FaTachometerAlt,
   FaBriefcase,
@@ -7,12 +8,11 @@ import {
   FaUserCircle,
   FaClipboardList,
   FaSignOutAlt,
-  FaTruck,
-  FaEnvelope,
-  FaShoppingCart,
   FaHeadset,
   FaNewspaper,
   FaVideo,
+  FaTimes,
+  FaEnvelope,
 } from "react-icons/fa";
 
 import { useNavigate } from "react-router-dom";
@@ -30,7 +30,7 @@ const AdminDashboard = () => {
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const [activeMenu, setActiveMenu] = useState(
-    localStorage.getItem("activeMenu") || "Dashboard"
+    localStorage.getItem("activeMenu") || "Dashboard",
   );
 
   const [storeProfile] = useState({
@@ -68,25 +68,23 @@ const AdminDashboard = () => {
       name: "Create Interview",
       icon: <FaVideo />,
     },
-{
-  name: "Requirement Mail",
-  icon: <FaEnvelope />,
-},
+    {
+      name: "Requirement Mail",
+      icon: <FaEnvelope />,
+    },
     {
       name: "Help & Support",
       icon: <FaHeadset />,
     },
     {
-  name: "Post News",
-  icon: <FaNewspaper />,
-},
+      name: "Post News",
+      icon: <FaNewspaper />,
+    },
   ];
 
   const handleMenuClick = (menuName) => {
     setActiveMenu(menuName);
-
     localStorage.setItem("activeMenu", menuName);
-
     setSidebarOpen(false);
   };
 
@@ -103,19 +101,17 @@ const AdminDashboard = () => {
       case "Create Interview":
         return <AdminCreateInterview />;
 
-case "Requirement Mail":
-  return <AdminRequirementMail />;
-  
+      case "Requirement Mail":
+        return <AdminRequirementMail />;
+
       case "Dashboard":
-        return (
-          <div>
-          <IndependentJobPosting />
-          </div>
-        );
+        return <IndependentJobPosting />;
 
-   case "Post News":
-  return <AdminCreateNews />;
+      case "Post News":
+        return <AdminCreateNews />;
 
+      case "Help & Support":
+        return <div className="p-6 text-gray-300">Help & Support</div>;
 
       default:
         return null;
@@ -126,19 +122,18 @@ case "Requirement Mail":
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center h-screen bg-slate-950 text-gray-300">
         Loading...
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-gray-100 overflow-hidden font-sans">
-
-      {/* ================= OVERLAY ================= */}
+    <div className="flex h-screen bg-slate-950 overflow-hidden font-sans text-gray-100">
+      {/* ================= MOBILE OVERLAY ================= */}
 
       <div
-        className={`fixed inset-0 z-40 lg:hidden bg-black/30 transition-opacity ${
+        className={`fixed inset-0 z-40 lg:hidden bg-black/70 transition-opacity ${
           sidebarOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
@@ -151,58 +146,48 @@ case "Requirement Mail":
       <aside
         className={`
           fixed z-50 top-0 left-0 h-full
-          bg-white text-gray-800
+          bg-slate-900 text-gray-200
+          border-r border-slate-800
           flex flex-col
           transition-transform duration-300
-          w-64 shadow-xl
-          ${
-            sidebarOpen
-              ? "translate-x-0"
-              : "-translate-x-full"
-          }
+          w-64 shadow-2xl
+          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
           lg:relative
           lg:translate-x-0
           lg:w-64
         `}
       >
-
         {/* LOGO */}
 
-        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-200">
-
+        <div className="flex items-center justify-between px-2 py-2 border-b border-slate-800">
           <div className="flex items-center gap-3">
-
-            <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-bold text-xl">
-              W
-            </div>
-
+            <img
+              src={logo}
+              alt="TechBy Logo"
+              className=" h-14 object-contain"
+            />
             <div>
-              <h2 className="font-bold text-gray-800">
-                TechBy
-              </h2>
-
-              <p className="text-xs text-gray-500">
-                Admin Panel
-              </p>
+             
+              {/* <p className="text-xs text-slate-400">Admin Panel</p> */}
             </div>
-
           </div>
 
           <button
-            className="text-gray-600 lg:hidden p-2 rounded hover:bg-gray-100"
+            className="text-gray-400 lg:hidden p-2 rounded-lg hover:bg-slate-800 hover:text-white"
             onClick={() => setSidebarOpen(false)}
           >
-            <FaBars />
+            <FaTimes />
           </button>
-
         </div>
 
         {/* MENU */}
 
-        <nav className="mt-6 flex-1 flex flex-col px-3">
+        <nav className="mt-6 flex-1 flex flex-col px-3 overflow-y-auto">
+          <p className="px-4 mb-3 text-[10px] uppercase tracking-[2px] font-bold text-gray-500">
+            Main Menu
+          </p>
 
           {menuItems.map((item) => (
-
             <button
               key={item.name}
               type="button"
@@ -211,60 +196,48 @@ case "Requirement Mail":
                 cursor-pointer
                 px-4 py-3
                 rounded-xl
-                transition-all
+                transition-all duration-200
                 mb-2
                 text-left
                 ${
                   activeMenu === item.name
-                    ? "bg-emerald-100 text-emerald-700 font-semibold"
-                    : "text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
+                    ? "bg-emerald-600/15 text-emerald-400 border border-emerald-500/20 font-semibold shadow-sm"
+                    : "text-gray-400 border border-transparent hover:bg-slate-800 hover:text-white"
                 }
               `}
               onClick={() => handleMenuClick(item.name)}
             >
+              <span className="text-lg">{item.icon}</span>
 
-              <span className="text-lg">
-                {item.icon}
-              </span>
+              <span className="text-sm">{item.name}</span>
 
-              <span>
-                {item.name}
-              </span>
-
+              {activeMenu === item.name && (
+                <span className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              )}
             </button>
-
           ))}
-
         </nav>
 
         {/* PROFILE */}
 
-        <div className="border-t border-gray-200 p-4 bg-gray-50">
-
+        <div className="border-t border-slate-800 p-4 bg-slate-900">
           <div className="flex items-center gap-3">
-
             <img
-              src={
-                storeProfile.shopLogo ||
-                "https://i.pravatar.cc/100"
-              }
+              src={storeProfile.shopLogo || "https://i.pravatar.cc/100"}
               alt="Profile"
-              className="h-12 w-12 rounded-full object-cover border"
+              className="h-11 w-11 rounded-full object-cover border border-slate-700"
             />
 
-            <div className="flex flex-col flex-1">
-
-              <p className="text-sm font-semibold text-gray-800">
+            <div className="flex flex-col flex-1 min-w-0">
+              <p className="text-sm font-semibold text-white truncate">
                 {storeProfile.name}
               </p>
 
-              <button className="flex items-center text-xs text-blue-600 hover:underline mt-1">
+              <button className="flex items-center text-xs text-emerald-400 hover:text-emerald-300 mt-1">
                 <FaUserCircle className="mr-1" />
                 Profile
               </button>
-
             </div>
-
           </div>
 
           {/* LOGOUT */}
@@ -272,112 +245,139 @@ case "Requirement Mail":
           <button
             onClick={() => setShowLogoutModal(true)}
             className="
-              mt-4 w-full
-              px-4 py-2
-              text-white
-              bg-red-500
-              hover:bg-red-600
-              rounded-lg
+              mt-5 w-full
+              px-4 py-2.5
+              text-red-400
+              bg-red-500/10
+              border border-red-500/20
+              hover:bg-red-500
+              hover:text-white
+              rounded-xl
               text-sm
               font-medium
               flex items-center
               justify-center
               gap-2
+              transition-all duration-200
             "
           >
             <FaSignOutAlt />
             Logout
           </button>
-
         </div>
-
       </aside>
 
-      {/* ================= MAIN ================= */}
+      {/* ================= MAIN CONTENT ================= */}
 
-      <div className="flex-1 flex flex-col overflow-hidden">
-
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-slate-950">
         {/* TOP NAVBAR */}
 
-        <header className="flex items-center justify-between bg-white shadow px-6 py-5 border-b border-gray-200">
-
+        <header
+          className="
+          flex items-center justify-between
+          bg-slate-900
+          px-4 sm:px-6 py-4
+          border-b border-slate-800
+          shadow-lg shadow-black/10
+        "
+        >
           <div className="flex items-center gap-4">
-
             <button
-              className="text-gray-600 lg:hidden p-2 rounded hover:bg-gray-100"
+              className="text-gray-400 lg:hidden p-2 rounded-lg hover:bg-slate-800 hover:text-white transition"
               onClick={() => setSidebarOpen(true)}
             >
               <FaBars />
             </button>
 
             <div>
-              <h1 className="text-xl font-semibold text-gray-800">
+              <h1 className="text-lg sm:text-xl font-semibold text-white">
                 {activeMenu}
               </h1>
 
-              <p className="text-xs text-gray-500">
-                TechBy Admin Panel
+              <p className="text-xs text-gray-500 mt-1">TechBy Admin Panel</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="hidden md:block text-right">
+              <p className="text-sm text-gray-200 font-medium">
+                {storeProfile.name}
               </p>
+
+              <p className="text-xs text-emerald-400">Administrator</p>
             </div>
 
-          </div>
-
-          <div className="flex items-center gap-4">
-
-            <span className="text-gray-600 hidden md:block font-medium">
-              {storeProfile.name}
-            </span>
-
             <img
-              src={
-                storeProfile.shopLogo ||
-                "https://i.pravatar.cc/100"
-              }
+              src={storeProfile.shopLogo || "https://i.pravatar.cc/100"}
               alt="Profile"
-              className="h-10 w-10 rounded-full object-cover border"
+              className="h-10 w-10 rounded-full object-cover border-2 border-slate-700"
             />
-
           </div>
-
         </header>
 
-        {/* ================= PAGE CONTENT ================= */}
+        {/* PAGE CONTENT */}
 
-        <main className="flex-1 overflow-auto">
-
+        <main className="flex-1 overflow-auto bg-slate-950">
           {renderContent()}
-
         </main>
-
       </div>
 
       {/* ================= LOGOUT MODAL ================= */}
 
       {showLogoutModal && (
+        <div
+          className="
+          fixed inset-0 z-[100]
+          flex items-center justify-center
+          bg-black/75 backdrop-blur-sm
+          px-4
+        "
+        >
+          <div
+            className="
+            bg-slate-900
+            border border-slate-700
+            w-full max-w-sm
+            p-6
+            rounded-2xl
+            shadow-2xl
+            text-center
+          "
+          >
+            <div
+              className="
+              mx-auto mb-4
+              w-14 h-14
+              flex items-center justify-center
+              rounded-full
+              bg-red-500/10
+              text-red-400
+              text-2xl
+            "
+            >
+              <FaSignOutAlt />
+            </div>
 
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50">
+            <h2 className="text-lg font-semibold text-white">Confirm Logout</h2>
 
-          <div className="bg-white w-[320px] p-6 rounded-xl shadow-lg text-center">
-
-            <h2 className="text-lg font-semibold text-gray-800">
-              Confirm Logout
-            </h2>
-
-            <p className="text-sm text-gray-500 mt-2">
-              Are you sure you want to logout?
+            <p className="text-sm text-gray-400 mt-2">
+              Are you sure you want to logout from your admin account?
             </p>
 
-            <div className="flex gap-3 mt-5">
-
+            <div className="flex gap-3 mt-6">
               <button
                 onClick={() => setShowLogoutModal(false)}
                 className="
                   flex-1
-                  bg-gray-200
-                  hover:bg-gray-300
-                  text-gray-700
-                  py-2
-                  rounded-lg
+                  bg-slate-800
+                  hover:bg-slate-700
+                  border border-slate-700
+                  text-gray-300
+                  py-2.5
+                  rounded-xl
+                  text-sm
+                  font-medium
+                  transition
                 "
               >
                 Cancel
@@ -390,24 +390,22 @@ case "Requirement Mail":
                 }}
                 className="
                   flex-1
-                  bg-red-500
-                  hover:bg-red-600
+                  bg-red-600
+                  hover:bg-red-700
                   text-white
-                  py-2
-                  rounded-lg
+                  py-2.5
+                  rounded-xl
+                  text-sm
+                  font-semibold
+                  transition
                 "
               >
                 Logout
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 };
