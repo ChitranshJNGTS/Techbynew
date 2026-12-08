@@ -265,7 +265,7 @@ export default function TechByLanding() {
               </PrimaryButton>
 
               <Link
-                to="/recruiter-login"
+                to="/recruiter/login"
                 className="inline-flex items-center justify-center gap-3 rounded-xl border border-white/20 px-6 py-3.5 text-sm font-bold text-white transition hover:border-emerald-400/60 hover:bg-white/5"
               >
                 Recruiter Access

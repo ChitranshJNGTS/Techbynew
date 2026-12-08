@@ -618,13 +618,13 @@ export default function RecentRecruiterJobs({
     fetchJobs();
   }, [fetchJobs]);
 
-  const openJob = (job) => {
-    if (!job?._id) return;
+const openJob = (job) => {
+  if (!job?._id) return;
 
-    navigate(`/vendor-tracker/job/${job._id}`, {
-      state: { job },
-    });
-  };
+  navigate(`/job-details/${job._id}`, {
+    state: { job },
+  });
+};
 
   const viewAll = () => navigate(viewAllPath);
 

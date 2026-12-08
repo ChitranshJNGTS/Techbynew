@@ -441,31 +441,20 @@ export default function Footer() {
             </p>
 
             {/* SOCIAL LINKS */}
-            <div className="mt-7">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[2px] text-slate-500">
-                Connect with us
-              </p>
+          
+<div className="mt-7">
+  <p className="mb-3 text-[11px] font-bold uppercase tracking-[2px] text-slate-500">
+    Contact us
+  </p>
 
-              <div className="flex items-center gap-3">
-                {socialLinks.map((social) => {
-                  const Icon = social.icon;
+  <a
+    href="mailto:support@techby.in"
+    className="text-sm font-medium text-slate-400 transition-colors duration-300 hover:text-emerald-400"
+  >
+    support@techby.in
+  </a>
+</div>
 
-                  return (
-                    <a
-                      key={social.name}
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Follow TechBy on ${social.name}`}
-                      title={social.name}
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-400 transition-all duration-300 hover:-translate-y-1 hover:border-transparent hover:text-white ${social.hover}`}
-                    >
-                      <Icon size={16} />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
           </div>
 
           {/* QUICK LINKS */}

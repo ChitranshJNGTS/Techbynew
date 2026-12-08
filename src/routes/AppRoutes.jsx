@@ -34,10 +34,11 @@ import HelpSupport from "../dashboard/components/HelpSupport";
 
 // Vendor Portal
 import VendorPortal from "../pages/VenderPortal/page";
-import VendorJobDetails from "../pages/VenderPortal/VendorTracker";
+import VendorJobDetails from "../pages/VenderPortal/jobDetails";
 import RecruiterAllJobs from "../components/RecruiterAllJobs";
 import AdminSessionGuard from "../utils/AdminSessionGuard";
 import Contact from "../pages/contect/page";
+import SubmissionTracker from "../pages/VenderPortal/page";
 
 export default function AppRoutes() {
   return (
@@ -47,7 +48,7 @@ export default function AppRoutes() {
 
       <Route path="/" element={<Home />} />
 
-      <Route path="/jobs" element={<AllJobs />} />
+      {/* <Route path="/jobs" element={<AllJobs />} /> */}
       <Route path="/all-jobs" element={<RecruiterAllJobs/>} />
       <Route path="/jobs/:slug" element={<JobDescription />} />
 
@@ -65,12 +66,9 @@ export default function AppRoutes() {
 
       {/* VENDOR PORTAL */}
 
-      <Route path="/vendor-tracker" element={<VendorPortal />} />
+      <Route path="/submission-tracker" element={<SubmissionTracker />} />
 
-      <Route
-        path="/vendor-tracker/job/:jobId"
-        element={<VendorJobDetails />}
-      />
+     <Route path="/job-details/:jobId" element={<VendorJobDetails />} />
 
       {/* AUTHENTICATION */}
 

@@ -1264,7 +1264,7 @@ const SubmitToRecruiterButton = ({
 // MAIN PAGE
 // ==========================================
 
-export default function VendorJobDetails() {
+export default function JobDetails() {
   const navigate = useNavigate();
   const location = useLocation();
   const { jobId } = useParams();

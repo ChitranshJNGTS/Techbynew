@@ -1471,7 +1471,7 @@ export default function Navbar() {
                 </Link>
 
                 <Link
-                  to="/vendor-tracker"
+                  to="/submission-tracker"
                   aria-current={
                     isSubmissionTracker ? "page" : undefined
                   }
@@ -1634,7 +1634,7 @@ export default function Navbar() {
               </MobileLink>
 
               <MobileLink
-                to="/vendor-tracker"
+                to="/submission-tracker"
                 icon={FaUsers}
                 active={isSubmissionTracker}
               >

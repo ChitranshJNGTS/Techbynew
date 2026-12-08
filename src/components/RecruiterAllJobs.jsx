@@ -31,6 +31,7 @@ import {
 
 import Footer from "./Footer";
 import Navbar from "./Navbar";
+import AnnouncementBar from "./AnnouncementBar";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
 const API_URL = `${API_BASE_URL}/recruiter/jobs`;
@@ -540,13 +541,13 @@ export default function RecruiterAllJobs() {
   };
 
   // OPEN JOB DETAILS
-  const openJob = (job) => {
-    if (!job?._id) return;
+ const openJob = (job) => {
+  if (!job?._id) return;
 
-    navigate(`/vendor-tracker/job/${job._id}`, {
-      state: { job },
-    });
-  };
+  navigate(`/job-details/${job._id}`, {
+    state: { job },
+  });
+};
 
   // CLEAR FILTERS
   const clearFilters = () => {
@@ -647,11 +648,11 @@ export default function RecruiterAllJobs() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f5f7fb] text-slate-800">
       <Navbar />
-
-      <main className="mx-auto w-full max-w-7xl px-3 pb-10 pt-24 sm:px-6 sm:pt-24 lg:px-8">
+      <AnnouncementBar/>
+      <main className="mx-auto w-full max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:pt-5 lg:px-8">
 
         {/* HERO */}
-        <section className="relative min-w-0 overflow-hidden rounded-2xl bg-[#022c22] px-4 py-5 shadow-lg sm:px-7 sm:py-6 lg:px-8">
+        <section className="relative min-w-0 overflow-hidden rounded-2xl bg-slate-950/95 backdrop-blur-xl px-4 py-5 shadow-lg sm:px-7 sm:py-6 lg:px-8">
           <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl" />
 
           <div className="relative grid min-w-0 items-center gap-5 lg:grid-cols-[1fr_1fr]">
@@ -660,15 +661,14 @@ export default function RecruiterAllJobs() {
                 All Jobs
               </p>
 
-              <h1 className="mt-2.5 break-words text-xl font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
-                Explore verified roles across the network
-              </h1>
+           <h1 className="mt-2.5 break-words text-xl font-extrabold tracking-tight text-white sm:text-2xl lg:text-3xl">
+  Find Your Next Opportunity with TechBy
+</h1>
 
-              <p className="mt-2.5 text-xs leading-5 text-slate-300 sm:text-sm">
-                Discover active opportunities and connect
-                with recruiters through TechBy.
-              </p>
-
+<p className="mt-2.5 text-xs leading-5 text-slate-300 sm:text-sm">
+  Explore the latest job openings, connect with recruiters,
+  and apply for opportunities — completely free.
+</p>
               <div className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-300">
                 <BriefcaseBusiness
                   size={13}
@@ -788,7 +788,7 @@ export default function RecruiterAllJobs() {
 
           {/* DESKTOP FILTER SIDEBAR */}
           <aside className="hidden min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm lg:block">
-            <div className="flex items-center gap-2 bg-gradient-to-r from-[#022c22] to-[#065f46] px-4 py-3 text-xs font-bold text-white">
+            <div className="flex items-center gap-2 bg-slate-950/95 backdrop-blur-xl px-4 py-3 text-xs font-bold text-white">
               <Filter size={15} className="text-emerald-400" />
               Filters
             </div>
