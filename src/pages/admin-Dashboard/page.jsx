@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import AdminRequirementMail from "../../components/AdminRequirementMail";
+import AdminRequirementMail from "../../AdminComponents/AdminRequirementMail";
 import logo from "../../assets/logo.png";
 import {
   FaTachometerAlt,
@@ -18,10 +18,11 @@ import {
 import { useNavigate } from "react-router-dom";
 
 import PostJob from "../PostJob/page";
-import AdminApplications from "../../components/AdminApplications";
-import AdminCreateInterview from "../../components/AdminCreateInterview";
-import AdminCreateNews from "../../components/AdminCreateNews";
+import AdminApplications from "../../AdminComponents/AdminApplications";
+import AdminCreateInterview from "../../AdminComponents/AdminCreateInterview";
+import AdminCreateNews from "../../AdminComponents/AdminCreateNews";
 import IndependentJobPosting from "../../dashboard/components/IndependentJobPosting";
+import AdminCreateCandidate from "../../AdminComponents/AdminCreateCandidate";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -108,7 +109,7 @@ const AdminDashboard = () => {
         return <IndependentJobPosting />;
 
       case "Post News":
-        return <AdminCreateNews />;
+        return <AdminCreateCandidate />;
 
       case "Help & Support":
         return <div className="p-6 text-gray-300">Help & Support</div>;

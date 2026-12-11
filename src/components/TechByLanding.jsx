@@ -286,7 +286,7 @@ export default function TechByLanding() {
           </div>
 
           {/* HERO VISUAL */}
-          <div className="relative hidden md:block mx-auto w-full max-w-lg">
+          <div className="relative hidden lg:block mx-auto w-full max-w-lg">
             <div className="absolute inset-5 rounded-full bg-emerald-500/15 blur-[90px]" />
 
             <div className="relative rounded-[28px] border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl sm:p-7">

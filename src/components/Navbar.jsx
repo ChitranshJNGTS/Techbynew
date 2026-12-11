@@ -1220,17 +1220,22 @@ export default function Navbar() {
   // =====================================
   // NAVIGATION HELPERS
   // =====================================
-  const isActive = (path) => location.pathname === path;
 
-  const isSubmissionTracker =
-    location.pathname.startsWith("/vendor-tracker");
+const isActive = (path) => location.pathname === path;
 
-  const isRecruiterLogin =
-    location.pathname.startsWith("/recruiter/login");
+const isSubmissionTracker =
+  location.pathname.startsWith("/submission-tracker");
 
-  const jobsActive =
-    location.pathname.startsWith("/jobs") ||
-    location.pathname === "/all-jobs";
+const isCandidate =
+  location.pathname.startsWith("/candidate");
+
+const isRecruiterLogin =
+  location.pathname.startsWith("/recruiter/login");
+
+const jobsActive =
+  location.pathname.startsWith("/jobs") ||
+  location.pathname === "/all-jobs";
+
 
   const informationPaths = [
     "/about-us",
@@ -1482,6 +1487,15 @@ export default function Navbar() {
                     Submission Tracker
                   </span>
                 </Link>
+                
+{/* <MobileLink
+  to="/candidates"
+  icon={FaUsers}
+  active={isCandidate}
+>
+  Candidate
+</MobileLink> */}
+
 
                 {/* MORE DROPDOWN */}
                 <div className="relative">

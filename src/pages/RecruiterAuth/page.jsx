@@ -51,11 +51,7 @@ const Input = ({
   <label className="block">
     <span className="mb-2 flex items-center justify-between text-sm font-semibold text-slate-700">
       {label}
-      {!required && (
-        <span className="text-xs font-medium text-slate-400">
-          Optional
-        </span>
-      )}
+
     </span>
 
     <div className="relative">
@@ -165,14 +161,17 @@ export default function RecruiterAuth() {
     password: "",
   });
 
-  const [signup, setSignup] = useState({
-    name: "",
-    personalEmail: "",
-    workEmail: "",
-    company: "",
-    password: "",
-    confirmPassword: "",
-  });
+ const [signup, setSignup] = useState({
+  name: "",
+  personalEmail: "",
+  workEmail: "",
+  company: "",
+  phone: "",
+  jobTitle: "US IT Recruiter",
+  linkedinUrl: "",
+  password: "",
+  confirmPassword: "",
+});
 
   const [forgotEmail, setForgotEmail] = useState("");
 
@@ -390,115 +389,143 @@ export default function RecruiterAuth() {
   // =====================================
   // SIGNUP
   // =====================================
-  const handleSignup = async (e) => {
-    e.preventDefault();
 
-    setMessage("");
+const handleSignup = async (e) => {
+  e.preventDefault();
+  setMessage("");
 
-    const personalEmail = signup.personalEmail.trim().toLowerCase();
-    const workEmail = signup.workEmail.trim().toLowerCase();
-
-    if (signup.name.trim().length < 2) {
-      showFeedback("Please enter your full name.", "error");
-      return;
-    }
-
-    if (!isValidEmail(personalEmail)) {
-      showFeedback("Please enter a valid personal email.", "error");
-      return;
-    }
-
-    if (workEmail && !isValidEmail(workEmail)) {
-      showFeedback(
-        "Please enter a valid official work email.",
-        "error"
-      );
-      return;
-    }
-
-    if (signup.company.trim().length < 2) {
-      showFeedback("Please enter your company name.", "error");
-      return;
-    }
-
-    if (signup.password.length < 8) {
-      showFeedback(
-        "Password must contain at least 8 characters.",
-        "error"
-      );
-      return;
-    }
-
-    if (signup.password !== signup.confirmPassword) {
-      showFeedback("Passwords do not match.", "error");
-      return;
-    }
-
-    setLoading(true);
-
-    let firebaseUser = null;
-
-    try {
-      const result = await createUserWithEmailAndPassword(
-        auth,
-        personalEmail,
-        signup.password
-      );
-
-      firebaseUser = result.user;
-
-      await updateProfile(firebaseUser, {
-        displayName: signup.name.trim(),
-      });
-
-      const token = await firebaseUser.getIdToken(true);
-
-      await recruiterRequest("/register", token, {
-        method: "POST",
-        body: JSON.stringify({
-          name: signup.name.trim(),
-          workEmail,
-          companyName: signup.company.trim(),
-          jobTitle: "US IT Recruiter",
-        }),
-      });
-
-      showFeedback("Account created successfully. Redirecting...");
-
-      navigate("/recruiter", { replace: true });
-    } catch (error) {
-      console.error("Recruiter signup error:", error);
-
-      if (firebaseUser) {
-        try {
-          await signOut(auth);
-        } catch (signOutError) {
-          console.error("Sign out error:", signOutError);
-        }
-      }
-
-      if (error.code === "auth/email-already-in-use") {
-        showFeedback(
-          "This personal email is already registered. Please sign in.",
-          "error"
-        );
-      } else if (error.code === "auth/weak-password") {
-        showFeedback(
-          "Please choose a stronger password.",
-          "error"
-        );
-      } else if (error.code === "auth/invalid-email") {
-        showFeedback("Please enter a valid email address.", "error");
-      } else {
-        showFeedback(
-          error.message || "Account creation failed. Please try again.",
-          "error"
-        );
-      }
-    } finally {
-      setLoading(false);
-    }
+  const payload = {
+    name: signup.name.trim(),
+    personalEmail: signup.personalEmail.trim().toLowerCase(),
+    workEmail: signup.workEmail.trim().toLowerCase(),
+    companyName: signup.company.trim(),
+    phone: signup.phone.trim(),
+    jobTitle: signup.jobTitle.trim(),
+    linkedinUrl: signup.linkedinUrl.trim(),
   };
+
+  // All profile fields are mandatory
+  for (const [field, value] of Object.entries(payload)) {
+    if (!value) {
+      showFeedback(
+        `Please complete the ${field.replace(/([A-Z])/g, " $1").toLowerCase()} field.`,
+        "error"
+      );
+      return;
+    }
+  }
+
+  if (payload.name.length < 2) {
+    showFeedback("Full name must contain at least 2 characters.", "error");
+    return;
+  }
+
+  if (!isValidEmail(payload.personalEmail)) {
+    showFeedback("Enter a valid personal email.", "error");
+    return;
+  }
+
+  if (!isValidEmail(payload.workEmail)) {
+    showFeedback("Enter a valid official work email.", "error");
+    return;
+  }
+
+  if (!/^[+]?[0-9\s()-]{7,20}$/.test(payload.phone)) {
+    showFeedback("Enter a valid phone number.", "error");
+    return;
+  }
+
+  try {
+    const linkedin = new URL(payload.linkedinUrl);
+
+    if (
+      !["linkedin.com", "www.linkedin.com"].includes(linkedin.hostname)
+    ) {
+      showFeedback("Enter a valid LinkedIn profile URL.", "error");
+      return;
+    }
+  } catch {
+    showFeedback("Enter a valid LinkedIn profile URL.", "error");
+    return;
+  }
+
+  if (signup.password.length < 8) {
+    showFeedback("Password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  if (signup.password !== signup.confirmPassword) {
+    showFeedback("Passwords do not match.", "error");
+    return;
+  }
+
+  setLoading(true);
+
+  let firebaseUser = null;
+
+  try {
+    const result = await createUserWithEmailAndPassword(
+      auth,
+      payload.personalEmail,
+      signup.password
+    );
+
+    firebaseUser = result.user;
+
+    await updateProfile(firebaseUser, {
+      displayName: payload.name,
+    });
+
+    const token = await firebaseUser.getIdToken(true);
+
+    const data = await recruiterRequest("/register", token, {
+      method: "POST",
+      body: JSON.stringify({
+        name: payload.name,
+        workEmail: payload.workEmail,
+        companyName: payload.companyName,
+        phone: payload.phone,
+        jobTitle: payload.jobTitle,
+        linkedinUrl: payload.linkedinUrl,
+      }),
+    });
+
+    if (!data.success || !data.recruiter) {
+      throw new Error("Recruiter registration could not be completed.");
+    }
+
+    showFeedback("Account created successfully. Redirecting...");
+
+    navigate("/recruiter", { replace: true });
+
+  } catch (error) {
+    console.error("Recruiter signup error:", error);
+
+    if (firebaseUser) {
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error("Sign out error:", signOutError);
+      }
+    }
+
+    let errorMessage = error.message || "Account creation failed.";
+
+    if (error.code === "auth/email-already-in-use") {
+      errorMessage = "This personal email is already registered. Please sign in.";
+    } else if (error.code === "auth/weak-password") {
+      errorMessage = "Please choose a stronger password.";
+    } else if (error.code === "auth/invalid-email") {
+      errorMessage = "Please enter a valid email address.";
+    }
+
+    showFeedback(errorMessage, "error");
+
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   // =====================================
   // FORGOT PASSWORD
@@ -858,111 +885,115 @@ export default function RecruiterAuth() {
                       </p>
                     </div>
 
-                    <form onSubmit={handleSignup} className="space-y-4">
-                      <Input
-                        label="Full Name"
-                        icon={UserRound}
-                        loading={loading}
-                        type="text"
-                        autoComplete="name"
-                        placeholder="Enter your full name"
-                        value={signup.name}
-                        onChange={(e) =>
-                          setSignup({ ...signup, name: e.target.value })
-                        }
-                      />
+                  
+<form onSubmit={handleSignup} className="space-y-4">
+  <Input
+    label="Full Name"
+    icon={UserRound}
+    loading={loading}
+    type="text"
+    autoComplete="name"
+    placeholder="Enter your full name"
+    value={signup.name}
+    onChange={(e) =>
+      setSignup({ ...signup, name: e.target.value })
+    }
+  />
 
-                      <Input
-                        label="Personal Email (Login Email)"
-                        icon={Mail}
-                        loading={loading}
-                        type="email"
-                        autoComplete="email"
-                        placeholder="yourname@gmail.com"
-                        value={signup.personalEmail}
-                        onChange={(e) =>
-                          setSignup({
-                            ...signup,
-                            personalEmail: e.target.value,
-                          })
-                        }
-                      />
+  <Input
+    label="Personal Email (Login Email)"
+    icon={Mail}
+    loading={loading}
+    type="email"
+    autoComplete="email"
+    placeholder="yourname@gmail.com"
+    value={signup.personalEmail}
+    onChange={(e) =>
+      setSignup({ ...signup, personalEmail: e.target.value })
+    }
+  />
 
-                      <Input
-                        label="Official Work Email"
-                        icon={Mail}
-                        loading={loading}
-                        required={false}
-                        type="email"
-                        autoComplete="email"
-                        placeholder="you@company.com"
-                        value={signup.workEmail}
-                        onChange={(e) =>
-                          setSignup({
-                            ...signup,
-                            workEmail: e.target.value,
-                          })
-                        }
-                      />
+  <Input
+    label="Official Work Email"
+    icon={Mail}
+    loading={loading}
+    type="email"
+    placeholder="you@company.com"
+    value={signup.workEmail}
+    onChange={(e) =>
+      setSignup({ ...signup, workEmail: e.target.value })
+    }
+  />
 
-                      <Input
-                        label="Company Name"
-                        icon={Building2}
-                        loading={loading}
-                        type="text"
-                        autoComplete="organization"
-                        placeholder="Enter staffing company name"
-                        value={signup.company}
-                        onChange={(e) =>
-                          setSignup({ ...signup, company: e.target.value })
-                        }
-                      />
+  <Input
+    label="Company Name"
+    icon={Building2}
+    loading={loading}
+    type="text"
+    autoComplete="organization"
+    placeholder="Enter staffing company name"
+    value={signup.company}
+    onChange={(e) =>
+      setSignup({ ...signup, company: e.target.value })
+    }
+  />
 
-                      <Password
-                        label="Create Password"
-                        value={signup.password}
-                        onChange={(e) =>
-                          setSignup({ ...signup, password: e.target.value })
-                        }
-                        visible={showPassword}
-                        toggle={() => setShowPassword(!showPassword)}
-                        loading={loading}
-                      />
 
-                      <Password
-                        label="Confirm Password"
-                        value={signup.confirmPassword}
-                        onChange={(e) =>
-                          setSignup({
-                            ...signup,
-                            confirmPassword: e.target.value,
-                          })
-                        }
-                        visible={showConfirm}
-                        toggle={() => setShowConfirm(!showConfirm)}
-                        loading={loading}
-                      />
 
-                      <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5">
-                        <div className="flex items-start gap-2.5">
-                          <ShieldCheck
-                            size={17}
-                            className="mt-0.5 shrink-0 text-emerald-600"
-                          />
+  <Input
+    label="Professional Title / Role"
+    icon={BriefcaseBusiness}
+    loading={loading}
+    type="text"
+    placeholder="US IT Recruiter"
+    value={signup.jobTitle}
+    onChange={(e) =>
+      setSignup({ ...signup, jobTitle: e.target.value })
+    }
+  />
 
-                          <p className="text-xs leading-5 text-slate-500">
-                            Your personal email is used for login and
-                            password recovery. Your official work email
-                            is optional and used for professional
-                            communication.
-                          </p>
-                        </div>
-                      </div>
 
-                      <SubmitButton loading={loading}>
-                        Create Recruiter Account
-                      </SubmitButton>
-                    </form>
+  <Password
+    label="Create Password"
+    value={signup.password}
+    onChange={(e) =>
+      setSignup({ ...signup, password: e.target.value })
+    }
+    visible={showPassword}
+    toggle={() => setShowPassword(!showPassword)}
+    loading={loading}
+  />
+
+  <Password
+    label="Confirm Password"
+    value={signup.confirmPassword}
+    onChange={(e) =>
+      setSignup({ ...signup, confirmPassword: e.target.value })
+    }
+    visible={showConfirm}
+    toggle={() => setShowConfirm(!showConfirm)}
+    loading={loading}
+  />
+
+  <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-4">
+    <div className="flex items-start gap-2.5">
+      <ShieldCheck
+        size={18}
+        className="mt-0.5 shrink-0 text-emerald-600"
+      />
+      <p className="text-xs leading-5 text-emerald-800">
+        All recruiter details are mandatory. Please provide
+        accurate professional information to access your
+        TechBy Recruit workspace.
+      </p>
+    </div>
+  </div>
+
+  <SubmitButton loading={loading}>
+    Create Recruiter Account
+  </SubmitButton>
+</form>
+
 
                     <p className="mt-6 text-center text-sm text-slate-500">
                       Already have an account?{" "}

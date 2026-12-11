@@ -1120,21 +1120,27 @@ const getExperience = (job) => {
 };
 
 const getRate = (job) => {
-  if (job?.rate) return job.rate;
+  const rate = job?.rate ?? job?.payRate;
 
   if (
-    job?.payRate === null ||
-    job?.payRate === undefined ||
-    job?.payRate === ""
+    rate === null ||
+    rate === undefined ||
+    String(rate).trim() === "" ||
+    Number(rate) === 0 ||
+    !Number.isFinite(Number(rate))
   ) {
-    return "Contact Recruiter";
+    return "Rate not disclosed";
   }
 
-  return `${job.currency || "USD"} ${job.payRate} / ${
-    job.rateType || "Hourly"
-  }`;
-};
+  if (job?.rate && Number.isNaN(Number(job.rate))) {
+    return job.rate;
+  }
 
+  const currency = job?.currency || "USD";
+  const rateType = job?.rateType || "Hourly";
+
+  return `${currency} ${rate} / ${rateType}`;
+};
 const formatDate = (date) => {
   if (!date) return "Recently posted";
 
