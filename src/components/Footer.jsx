@@ -56,7 +56,6 @@
 
 //         <div className="grid lg:grid-cols-4 md:grid-cols-2 gap-12 lg:gap-10">
 
-
 //           {/* =================================================
 //               COMPANY
 //           ================================================= */}
@@ -79,7 +78,6 @@
 
 //             </Link>
 
-
 //             {/* DESCRIPTION */}
 
 //             <p className="mt-5 leading-7 text-[15px] text-slate-500 max-w-sm">
@@ -87,7 +85,6 @@
 //               professionals with companies and helping
 //               candidates discover the right opportunities.
 //             </p>
-
 
 //             {/* =================================================
 //                 SOCIAL LINKS
@@ -107,7 +104,6 @@
 //                 <FaLinkedinIn />
 //               </a>
 
-
 //               {/* INSTAGRAM */}
 
 //               <a
@@ -119,7 +115,6 @@
 //               >
 //                 <FaInstagram />
 //               </a>
-
 
 //               {/* WHATSAPP */}
 
@@ -135,7 +130,6 @@
 
 //             </div>
 
-
 //             {/* SMALL TRUST TEXT */}
 
 //             <div className="mt-7 inline-flex items-center gap-2 text-xs text-slate-400">
@@ -144,7 +138,6 @@
 //             </div>
 
 //           </div>
-
 
 //           {/* =================================================
 //               QUICK LINKS
@@ -155,7 +148,6 @@
 //             <h3 className="text-slate-900 text-lg font-bold mb-6">
 //               Quick Links
 //             </h3>
-
 
 //             <ul className="space-y-3.5">
 
@@ -186,7 +178,6 @@
 
 //           </div>
 
-
 //           {/* =================================================
 //               JOB CATEGORIES
 //           ================================================= */}
@@ -196,7 +187,6 @@
 //             <h3 className="text-slate-900 text-lg font-bold mb-6">
 //               Job Categories
 //             </h3>
-
 
 //             <ul className="space-y-3.5">
 
@@ -227,7 +217,6 @@
 
 //           </div>
 
-
 //           {/* =================================================
 //               CONTACT
 //           ================================================= */}
@@ -238,7 +227,6 @@
 //               Contact Us
 //             </h3>
 
-
 //             {/* LOCATION CARD */}
 
 //             <div className="flex gap-4 p-4 bg-white border border-slate-200 rounded-2xl shadow-sm">
@@ -248,7 +236,6 @@
 //                 <FaMapMarkerAlt className="text-emerald-500" />
 
 //               </div>
-
 
 //               <div>
 
@@ -266,7 +253,6 @@
 
 //             </div>
 
-
 //             {/* =================================================
 //                 NEWSLETTER
 //             ================================================= */}
@@ -281,7 +267,6 @@
 //                 Subscribe to receive the latest job
 //                 opportunities and updates.
 //               </p>
-
 
 //               <div className="flex w-full">
 
@@ -309,7 +294,6 @@
 
 //       </div>
 
-
 //       {/* =====================================================
 //           BOTTOM FOOTER
 //       ===================================================== */}
@@ -329,7 +313,6 @@
 //               </span>
 //               . All Rights Reserved.
 //             </p>
-
 
 //             {/* LINKS */}
 
@@ -359,7 +342,35 @@
 
 //     </footer>
 //   );
-// } 
+// }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 import {
@@ -369,10 +380,7 @@ import {
   FaArrowRight,
 } from "react-icons/fa";
 
-import {
-  ShieldCheck,
-  Globe2,
-} from "lucide-react";
+import { ShieldCheck, Globe2 } from "lucide-react";
 
 import { Link } from "react-router-dom";
 import logo from "../assets/logo.png";
@@ -409,19 +417,15 @@ const socialLinks = [
 export default function Footer() {
   return (
     <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#091713] text-slate-400">
-
       {/* BACKGROUND DECORATION */}
       <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-emerald-500/[0.06] blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-emerald-500/[0.04] blur-3xl" />
 
       {/* MAIN FOOTER */}
       <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
-
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
-
           {/* BRAND SECTION */}
           <div className="lg:col-span-5">
-
             <Link
               to="/"
               className="inline-flex items-center"
@@ -436,30 +440,28 @@ export default function Footer() {
 
             <p className="mt-6 max-w-sm text-sm leading-7 text-slate-400">
               Connecting talent with opportunities. Explore career
-              possibilities, discover relevant jobs, and take the
-              next step in your professional journey with TechBy.
+              possibilities, discover relevant jobs, and take the next step in
+              your professional journey with TechBy.
             </p>
 
             {/* SOCIAL LINKS */}
-          
-<div className="mt-7">
-  <p className="mb-3 text-[11px] font-bold uppercase tracking-[2px] text-slate-500">
-    Contact us
-  </p>
 
-  <a
-    href="mailto:support@techby.in"
-    className="text-sm font-medium text-slate-400 transition-colors duration-300 hover:text-emerald-400"
-  >
-    support@techby.in
-  </a>
-</div>
+            <div className="mt-7">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[2px] text-slate-500">
+                Contact us
+              </p>
 
+              <a
+                href="mailto:support@techby.in"
+                className="text-sm font-medium text-slate-400 transition-colors duration-300 hover:text-emerald-400"
+              >
+                support@techby.in
+              </a>
+            </div>
           </div>
 
           {/* QUICK LINKS */}
           <div className="lg:col-span-3 lg:pl-8">
-
             <h3 className="mb-7 text-xs font-bold uppercase tracking-[2px] text-white">
               Quick Links
             </h3>
@@ -487,15 +489,13 @@ export default function Footer() {
 
           {/* EXPLORE TECHBY */}
           <div className="lg:col-span-4">
-
             <h3 className="mb-7 text-xs font-bold uppercase tracking-[2px] text-white">
               Explore TechBy
             </h3>
 
             <p className="max-w-sm text-sm leading-7 text-slate-400">
-              Find opportunities that match your skills and career
-              goals. Browse available jobs and stay connected with
-              the latest opportunities.
+              Find opportunities that match your skills and career goals. Browse
+              available jobs and stay connected with the latest opportunities.
             </p>
 
             <Link
@@ -503,7 +503,6 @@ export default function Footer() {
               className="group mt-6 inline-flex items-center gap-2.5 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-[#082019] shadow-lg shadow-emerald-500/10 transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-400 hover:shadow-emerald-500/20"
             >
               Explore Opportunities
-
               <FaArrowRight
                 size={12}
                 className="transition-transform duration-200 group-hover:translate-x-1"
@@ -512,7 +511,6 @@ export default function Footer() {
 
             {/* TRUST ELEMENTS */}
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3">
-
               <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
                 <ShieldCheck size={15} className="text-emerald-500" />
                 Career-focused platform
@@ -522,10 +520,8 @@ export default function Footer() {
                 <Globe2 size={15} className="text-emerald-500" />
                 Opportunities & updates
               </div>
-
             </div>
           </div>
-
         </div>
 
         {/* FOOTER DIVIDER */}
@@ -533,17 +529,13 @@ export default function Footer() {
 
         {/* BOTTOM BAR */}
         <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
-
           <p className="text-center text-xs leading-6 text-slate-500 sm:text-left">
             © {new Date().getFullYear()}{" "}
-            <span className="font-bold text-slate-300">
-              TechBy
-            </span>.
-            All rights reserved.
+            <span className="font-bold text-slate-300">TechBy</span>. All rights
+            reserved.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs sm:gap-6">
-
             <Link
               to="/privacy-policy"
               className="text-slate-500 transition-colors hover:text-emerald-400"
@@ -568,7 +560,6 @@ export default function Footer() {
             >
               About TechBy
             </Link>
-
           </div>
         </div>
       </div>

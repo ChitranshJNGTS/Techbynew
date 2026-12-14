@@ -618,10 +618,29 @@ export default function RecentRecruiterJobs({
     fetchJobs();
   }, [fetchJobs]);
 
+// const openJob = (job) => {
+//   if (!job?._id) return;
+
+//   navigate(`/job-details/${job._id}`, {
+//     state: { job },
+//   });
+// };
+
 const openJob = (job) => {
   if (!job?._id) return;
 
-  navigate(`/job-details/${job._id}`, {
+  const slug =
+    job.slug ||
+    job.jobTitle
+      ?.toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") ||
+    "job";
+
+  const jobUrl = job.urlSlug || `${slug}-${job._id}`;
+
+  navigate(`/job-details/${jobUrl}`, {
     state: { job },
   });
 };

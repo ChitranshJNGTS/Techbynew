@@ -387,47 +387,7 @@ export default function ApplyNowButton({
                       </p>
                     </div>
 
-                    {/* RECRUITER */}
-
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        Recruiter Contact
-                      </p>
-
-                      <div className="mt-3 flex items-start gap-3">
-                        <User
-                          size={17}
-                          className="mt-0.5 shrink-0 text-emerald-600"
-                        />
-
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-500">
-                            Recruiter Name
-                          </p>
-
-                          <p className="mt-1 text-sm font-bold text-slate-900">
-                            {recruiterName || "Recruitment Team"}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 flex items-start gap-3">
-                        <Mail
-                          size={17}
-                          className="mt-0.5 shrink-0 text-emerald-600"
-                        />
-
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-slate-500">
-                            Recruiter Email
-                          </p>
-
-                          <p className="mt-1 break-all text-sm font-semibold text-slate-800">
-                            {recruiterEmail || "Email unavailable"}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+             
 
                     {/* CANDIDATE NAME */}
 

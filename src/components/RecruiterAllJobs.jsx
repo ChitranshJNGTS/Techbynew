@@ -531,14 +531,33 @@ export default function RecruiterAllJobs() {
   };
 
   // OPEN JOB DETAILS
-  const openJob = (job) => {
-    if (!job?._id) return;
+  // const openJob = (job) => {
+  //   if (!job?._id) return;
 
-    navigate(`/job-details/${job._id}`, {
-      state: { job },
-    });
-  };
+  //   navigate(`/job-details/${job._id}`, {
+  //     state: { job },
+  //   });
+  // };
 
+  // OPEN JOB DETAILS WITH SEO-FRIENDLY SLUG
+const openJob = (job) => {
+  if (!job?._id) return;
+
+  const slug =
+    job.slug ||
+    job.jobTitle
+      ?.toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") ||
+    "job";
+
+  const jobUrl = job.urlSlug || `${slug}-${job._id}`;
+
+  navigate(`/job-details/${jobUrl}`, {
+    state: { job },
+  });
+};
   // CLEAR FILTERS
   const clearFilters = () => {
     setPosted("All");
@@ -661,13 +680,7 @@ export default function RecruiterAllJobs() {
                 and apply for opportunities — completely free.
               </p>
 
-              <div className="mt-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-slate-300">
-                <BriefcaseBusiness
-                  size={13}
-                  className="shrink-0 text-emerald-400"
-                />
-                {jobs.length} active opportunities
-              </div>
+             
             </div>
 
             <div className="min-w-0 space-y-2.5">
@@ -792,21 +805,21 @@ export default function RecruiterAllJobs() {
           <section className="min-w-0">
             {/* RESULTS HEADER */}
             <div className="mb-4 flex min-w-0 flex-col items-start justify-between gap-2.5 rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:flex-row sm:items-center">
-              <div className="min-w-0">
-                <h2 className="text-sm font-extrabold text-slate-900">
-                  Available Opportunities
-                </h2>
+             <div className="min-w-0">
+  <h2 className="text-sm font-extrabold text-slate-900">
+    Explore Career Opportunities
+  </h2>
 
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Showing {startJob}-{endJob} of {filteredJobs.length} jobs
-                </p>
+  <p className="mt-1 text-[11px] leading-5 text-slate-500">
+    Discover the latest openings and find opportunities that match your skills.
+  </p>
 
-                {search.trim() && (
-                  <p className="mt-1.5 break-words text-[11px] font-semibold text-emerald-700">
-                    Search results for: "{search}"
-                  </p>
-                )}
-              </div>
+  {search.trim() && (
+    <p className="mt-1.5 break-words text-[11px] font-semibold text-emerald-700">
+      Search results for: "{search}"
+    </p>
+  )}
+</div>
 
               <button
                 type="button"

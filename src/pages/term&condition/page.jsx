@@ -345,10 +345,11 @@ const sections = [
 
 export default function TermsAndConditions() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-800">
+    <>
       <Navbar/>
+    <main className="min-h-screen bg-slate-50 text-slate-800">
       {/* Hero */}
-      <section className="relative mt-20 overflow-hidden bg-slate-950">
+      <section className="relative mt-15 overflow-hidden bg-slate-950">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.2),transparent_45%)]" />
 
         <div className="relative mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20">
@@ -493,5 +494,6 @@ export default function TermsAndConditions() {
         }
       `}</style>
     </main>
+    </>
   );
 }
