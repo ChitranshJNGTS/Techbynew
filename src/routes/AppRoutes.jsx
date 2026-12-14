@@ -37,6 +37,7 @@ import Contact from "../pages/contect/page";
 import SubmissionTracker from "../pages/VenderPortal/page";
 import CandidateDirectory from "../components/CandidateDirectory";
 import CandidateSubmission from "../components/CandidateSubmission";
+import NotFound from "../pages/NotFound/page";
 
 export default function AppRoutes() {
   return (
@@ -106,6 +107,8 @@ export default function AppRoutes() {
           <Route path="*" element={<Navigate to="/recruiter" replace />} />
         </Route>
       </Route>
+         {/* GLOBAL 404 PAGE */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
