@@ -38,6 +38,8 @@ import SubmissionTracker from "../pages/VenderPortal/page";
 import CandidateDirectory from "../components/CandidateDirectory";
 import CandidateSubmission from "../components/CandidateSubmission";
 import NotFound from "../pages/NotFound/page";
+import CareerResources from "../components/CareerResources";
+import Careers from "../pages/Career/Careers";
 
 export default function AppRoutes() {
   return (
@@ -49,6 +51,10 @@ export default function AppRoutes() {
       <Route path="/all-jobs" element={<RecruiterAllJobs />} />
 
       <Route path="/login" element={<Login />} />
+
+      <Route path="/career-resources" element={<CareerResources />} />
+
+      <Route path="/careers" element={<Careers />} />
 
       <Route
         path="/vendor/candidate-submission"

@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
-  ArrowRight,
   BriefcaseBusiness,
   Users,
   Building2,
@@ -13,22 +12,20 @@ import {
   GraduationCap,
   TrendingUp,
   ShieldCheck,
-  FileText,
   Newspaper,
-  Laptop,
   Target,
   ChevronDown,
   Sparkles,
   UserCheck,
   Network,
   Layers3,
-  Mail,
-  MapPin,
+  Code2,
 } from "lucide-react";
-import RecruiterAllJobs from "./RecruiterAllJobs";
+
 import RecentRecruiterJobs from "./RecentRecruiterJobs";
 import Footer from "./Footer";
 
+// SERVICES
 const services = [
   {
     number: "01",
@@ -36,7 +33,7 @@ const services = [
     title: "Job Opportunities",
     description:
       "Discover career opportunities across IT, non-IT, BPO, customer support, sales, and other industries.",
-    link: "/jobs",
+    link: "/all-jobs",
     action: "Explore opportunities",
   },
   {
@@ -45,38 +42,30 @@ const services = [
     title: "Recruitment Solutions",
     description:
       "A dedicated platform for recruiters to publish requirements, connect with talent, and manage recruitment activities.",
-    link: "/recruiter-auth",
+    link: "/recruiter/login",
     action: "Recruiter access",
   },
+
   {
     number: "03",
-    icon: Network,
-    title: "Vendor Network",
-    description:
-      "Support recruitment partnerships through job visibility, candidate submissions, and submission tracking.",
-    link: "/vendor-tracker",
-    action: "Explore vendor tracker",
-  },
-  {
-    number: "04",
     icon: Newspaper,
     title: "Employment Updates",
     description:
       "Access employment news, government recruitment information, exam updates, and career-related resources.",
-    link: "/news",
-    action: "View latest updates",
+    link: null,
+    action: "Coming soon",
   },
   {
-    number: "05",
+    number: "04",
     icon: GraduationCap,
     title: "Interview Preparation",
     description:
       "Explore interview guidance and useful resources to prepare for your next career opportunity.",
-    link: "/interview-preparation",
-    action: "Prepare for interviews",
+    link: "/career-resources",
+    action: "Explore resources",
   },
   {
-    number: "06",
+    number: "05",
     icon: TrendingUp,
     title: "Career Development",
     description:
@@ -84,8 +73,18 @@ const services = [
     link: "/career-resources",
     action: "Explore resources",
   },
+  {
+    number: "06",
+    icon: Code2,
+    title: "Careers at TechBy",
+    description:
+      "Explore opportunities to join the TechBy team across development, HR, business development, and design.",
+    link: "/careers",
+    action: "Explore career openings",
+  },
 ];
 
+// AUDIENCES
 const audiences = [
   {
     icon: UserCheck,
@@ -100,7 +99,7 @@ const audiences = [
       "Access interview preparation resources",
     ],
     button: "Explore Jobs",
-    link: "/jobs",
+    link: "/all-jobs",
   },
   {
     icon: Building2,
@@ -115,7 +114,7 @@ const audiences = [
       "Manage recruitment activities",
     ],
     button: "Recruiter Access",
-    link: "/recruiter-auth",
+    link: "/recruiter/login",
   },
   {
     icon: Handshake,
@@ -129,11 +128,12 @@ const audiences = [
       "Track submission progress",
       "View vendor-visible status updates",
     ],
-    button: "Open Vendor Tracker",
-    link: "/vendor-tracker",
+    button: "Open Submission Tracker",
+    link: "/submission-tracker",
   },
 ];
 
+// FAQ
 const faqs = [
   {
     question: "What is TechBy?",
@@ -165,8 +165,14 @@ const faqs = [
     answer:
       "TechBy provides employment news and government recruitment information. Candidates should verify eligibility, deadlines, and official notifications on the relevant government website.",
   },
+  {
+    question: "Can I apply for a job at TechBy?",
+    answer:
+      "Yes. Visit our Careers page to explore current openings in development, HR, business development, and design. You can send your application directly to our HR team.",
+  },
 ];
 
+// PRINCIPLES
 const principles = [
   {
     icon: Target,
@@ -194,6 +200,7 @@ const principles = [
   },
 ];
 
+// SECTION LABEL
 function SectionLabel({ children, light = false }) {
   return (
     <div className="mb-5 flex items-center gap-3">
@@ -209,6 +216,7 @@ function SectionLabel({ children, light = false }) {
   );
 }
 
+// PRIMARY BUTTON
 function PrimaryButton({ to, children, light = false }) {
   return (
     <Link
@@ -225,6 +233,7 @@ function PrimaryButton({ to, children, light = false }) {
   );
 }
 
+// MAIN LANDING PAGE
 export default function TechByLanding() {
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -234,10 +243,13 @@ export default function TechByLanding() {
       {/* HERO */}
       <section className="relative isolate overflow-hidden bg-[#071B18]">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_20%,rgba(16,185,129,0.19),transparent_42%)]" />
+
         <div className="absolute -right-40 bottom-0 -z-10 h-[550px] w-[550px] rounded-full border border-emerald-400/10" />
+
         <div className="absolute -right-24 bottom-16 -z-10 h-[380px] w-[380px] rounded-full border border-emerald-400/10" />
 
         <div className="mx-auto grid max-w-7xl items-center gap-16 px-5 py-24 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:py-32">
+
           <div>
             <div className="mb-9 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2">
               <Sparkles className="h-4 w-4 text-emerald-400" />
@@ -246,10 +258,10 @@ export default function TechByLanding() {
               </span>
             </div>
 
-            <h1 className="max-w-3xl text-5xl font-bold leading-[1.12] tracking-tight text-white sm:text-6xl lg:text-[68px]">
-               Simplifying Hiring,
+            <h1 className="max-w-3xl text-5xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[58px]">
+              TechBy | Jobs, Recruitment
               <span className="mt-2 block text-emerald-400">
-                 Empowering Careers.
+                & Career Opportunities
               </span>
             </h1>
 
@@ -260,7 +272,7 @@ export default function TechByLanding() {
             </p>
 
             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <PrimaryButton to="all-jobs">
+              <PrimaryButton to="/all-jobs">
                 Explore Opportunities
               </PrimaryButton>
 
@@ -278,6 +290,7 @@ export default function TechByLanding() {
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                 No candidate application fee
               </div>
+
               <div className="flex items-center gap-2 text-sm text-slate-300">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                 Multiple industries
@@ -286,10 +299,11 @@ export default function TechByLanding() {
           </div>
 
           {/* HERO VISUAL */}
-          <div className="relative hidden lg:block mx-auto w-full max-w-lg">
+          <div className="relative mx-auto hidden w-full max-w-lg lg:block">
             <div className="absolute inset-5 rounded-full bg-emerald-500/15 blur-[90px]" />
 
             <div className="relative rounded-[28px] border border-white/10 bg-white/[0.06] p-5 shadow-2xl backdrop-blur-xl sm:p-7">
+
               <div className="flex items-center justify-between border-b border-white/10 pb-6">
                 <div>
                   <p className="text-lg font-bold text-white">
@@ -299,6 +313,7 @@ export default function TechByLanding() {
                     One platform. Multiple possibilities.
                   </p>
                 </div>
+
                 <div className="rounded-xl bg-emerald-400/15 p-3">
                   <Globe2 className="h-6 w-6 text-emerald-400" />
                 </div>
@@ -359,135 +374,93 @@ export default function TechByLanding() {
           </div>
         </div>
       </section>
-{/* <RecruiterAllJobs /> */}
-<RecentRecruiterJobs
-  viewAllPath="/all-jobs"
-  limit={6}
-/>
-      {/* PLATFORM INTRODUCTION */}
-      {/* <section className="border-b border-slate-100 bg-white py-20 lg:py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
-          <div>
-            <SectionLabel>THE PLATFORM</SectionLabel>
-            <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-              More than a job portal.
-              <span className="block text-emerald-600">
-                A connected ecosystem.
-              </span>
-            </h2>
-          </div>
 
-          <div>
-            <p className="text-base leading-8 text-slate-600">
-              TechBy brings together the different sides of the employment
-              ecosystem. Candidates can discover opportunities, recruiters
-              can manage hiring activities, and vendors can participate in
-              recruitment partnerships.
-            </p>
-            <p className="mt-4 text-base leading-8 text-slate-500">
-              Our goal is to make career discovery and recruitment
-              collaboration more accessible, organized, and straightforward.
-            </p>
-          </div>
-        </div>
+      {/* RECENT JOBS */}
+      <RecentRecruiterJobs
+        viewAllPath="/all-jobs"
+        limit={6}
+      />
 
-        <div className="mx-auto mt-16 grid max-w-7xl grid-cols-2 gap-4 px-5 sm:px-8 lg:grid-cols-4">
-          {[
-            { icon: Users, title: "Job Seekers", subtitle: "Discover opportunities" },
-            { icon: Building2, title: "Recruiters", subtitle: "Manage hiring" },
-            { icon: Handshake, title: "Vendors", subtitle: "Build partnerships" },
-            { icon: GraduationCap, title: "Professionals", subtitle: "Grow careers" },
-          ].map((item) => {
-            const Icon = item.icon;
+      {/* SERVICES */}
+      <section className="bg-[#071B18] py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
 
-            return (
-              <div
-                key={item.title}
-                className="border-l-2 border-emerald-500 px-5 py-3"
-              >
-                <Icon className="mb-5 h-6 w-6 text-emerald-600" />
-                <h3 className="font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-1 text-sm text-slate-500">
-                  {item.subtitle}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section> */}
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <SectionLabel>OUR SERVICES</SectionLabel>
 
-     
-{/* SERVICES */}
-<section className="bg-[#071B18] py-24">
-  <div className="mx-auto max-w-7xl px-5 sm:px-8">
-    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-      <div className="max-w-2xl">
-        <SectionLabel>OUR SERVICES</SectionLabel>
-
-        <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Everything you need.
-          <span className="block text-emerald-400">
-            Connected in one place.
-          </span>
-        </h2>
-      </div>
-
-      <p className="max-w-md text-sm leading-7 text-slate-300">
-        Explore the services and resources available across the
-        TechBy platform.
-      </p>
-    </div>
-
-    <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {services.map((item) => {
-        const Icon = item.icon;
-
-        return (
-          <div
-            key={item.number}
-            className="group rounded-2xl border border-emerald-900/80 bg-[#0B2722] p-7 transition duration-300 hover:-translate-y-1 hover:border-emerald-500/70 hover:bg-[#10332B] hover:shadow-xl hover:shadow-emerald-950/40"
-          >
-            <div className="flex items-center justify-between">
-              <div className="rounded-xl border border-emerald-800/70 bg-emerald-500/10 p-3 text-emerald-400 transition duration-300 group-hover:border-emerald-400 group-hover:bg-emerald-500 group-hover:text-white">
-                <Icon className="h-6 w-6" />
-              </div>
-
-              <span className="text-sm font-bold tracking-widest text-emerald-800 transition group-hover:text-emerald-400">
-                {item.number}
-              </span>
+              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Everything you need.
+                <span className="block text-emerald-400">
+                  Connected in one place.
+                </span>
+              </h2>
             </div>
 
-            <h3 className="mt-7 text-xl font-bold text-white transition group-hover:text-emerald-300">
-              {item.title}
-            </h3>
-
-            <p className="mt-3 min-h-[84px] text-sm leading-7 text-slate-300">
-              {item.description}
+            <p className="max-w-md text-sm leading-7 text-slate-300">
+              Explore the services and resources available across the
+              TechBy platform.
             </p>
-
-            <Link
-              to={item.link}
-              className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-emerald-400 transition hover:text-emerald-300"
-            >
-              {item.action}
-              <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-1 group-hover:-translate-y-1" />
-            </Link>
           </div>
-        );
-      })}
-    </div>
-  </div>
-</section>
 
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <div
+                  key={item.number}
+                  className="group rounded-2xl border border-emerald-900/80 bg-[#0B2722] p-7 transition duration-300 hover:-translate-y-1 hover:border-emerald-500/70 hover:bg-[#10332B] hover:shadow-xl hover:shadow-emerald-950/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="rounded-xl border border-emerald-800/70 bg-emerald-500/10 p-3 text-emerald-400 transition duration-300 group-hover:border-emerald-400 group-hover:bg-emerald-500 group-hover:text-white">
+                      <Icon className="h-6 w-6" />
+                    </div>
+
+                    <span className="text-sm font-bold tracking-widest text-emerald-800 transition group-hover:text-emerald-400">
+                      {item.number}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-7 text-xl font-bold text-white transition group-hover:text-emerald-300">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-3 min-h-[84px] text-sm leading-7 text-slate-300">
+                    {item.description}
+                  </p>
+
+                  {item.link ? (
+                    <Link
+                      to={item.link}
+                      className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-emerald-400 transition hover:text-emerald-300"
+                    >
+                      {item.action}
+                      <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    </Link>
+                  ) : (
+                    <span className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-slate-400">
+                      {item.action}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* WHO WE SERVE */}
       <section className="bg-white py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
+
           <div className="mx-auto max-w-2xl text-center">
             <SectionLabel>WHO WE SERVE</SectionLabel>
+
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               Designed around the people behind every opportunity.
             </h2>
+
             <p className="mt-5 text-sm leading-7 text-slate-500">
               Different users. Different goals. One connected platform.
             </p>
@@ -569,6 +542,7 @@ export default function TechByLanding() {
       <section className="bg-[#071B18] py-24 text-white">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid gap-14 lg:grid-cols-2">
+
             <div>
               <SectionLabel light>WHY TECHBY</SectionLabel>
 
@@ -647,6 +621,7 @@ export default function TechByLanding() {
                     <span className="text-xl font-bold text-emerald-400">
                       {step.n}
                     </span>
+
                     <div>
                       <h3 className="font-bold text-white">{step.title}</h3>
                       <p className="mt-2 text-sm leading-6 text-slate-400">
@@ -664,6 +639,7 @@ export default function TechByLanding() {
       {/* FAQ */}
       <section className="bg-white py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+
           <div>
             <SectionLabel>COMMON QUESTIONS</SectionLabel>
 
@@ -677,7 +653,7 @@ export default function TechByLanding() {
             </p>
 
             <Link
-              to="/contact"
+              to="/contact-us"
               className="mt-7 inline-flex items-center gap-2 text-sm font-bold text-emerald-700"
             >
               Contact our team
@@ -695,6 +671,7 @@ export default function TechByLanding() {
                   onClick={() =>
                     setOpenFaq(openFaq === index ? -1 : index)
                   }
+                  aria-expanded={openFaq === index}
                   className="flex w-full items-center justify-between gap-5 px-5 py-5 text-left sm:px-6"
                 >
                   <span className="text-sm font-bold text-slate-800">
@@ -720,7 +697,7 @@ export default function TechByLanding() {
       </section>
 
       {/* FOOTER */}
-      <Footer/>
+      <Footer />
     </main>
   );
 }
