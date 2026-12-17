@@ -27,6 +27,7 @@ import {
 import Navbar from "./Navbar";
 import AnnouncementBar from "./AnnouncementBar";
 import Footer from "./Footer";
+import SEO from "./SEO";
 
 // =====================================================
 // CONFIGURATION
@@ -694,6 +695,12 @@ const CandidateSubmission = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar />
+      <SEO
+  title="Candidate Submission | TechBy"
+  description="Submit candidate information for relevant recruitment opportunities through TechBy."
+  path="/vendor/candidate-submission"
+  noIndex={true}
+/>
       <AnnouncementBar />
 
       <main className="mx-auto w-full max-w-7xl px-3 pb-12 pt-5 sm:px-6 lg:px-8">

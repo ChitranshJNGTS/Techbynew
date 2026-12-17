@@ -76,7 +76,6 @@ export default function AppRoutes() {
 
       {/* AUTHENTICATION */}
 
-      <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/recruiter/login" element={<RecruiterAuth />} />
 
       {/* ADMIN ROUTES */}

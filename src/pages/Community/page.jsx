@@ -8,6 +8,7 @@ import {
 import { Link } from "react-router-dom";
 import Navbar from "../../components/Navbar";
 import MobileBottomBar from "../../components/MobileBottomBar";
+import SEO from "../../components/SEO";
 
 export default function Community() {
   const informationLinks = [
@@ -37,7 +38,11 @@ export default function Community() {
     <>
       <Navbar />
       <MobileBottomBar />
-
+    <SEO
+  title="TechBy Community | Jobs, Recruitment & Career Updates"
+  description="Explore the TechBy community for job opportunities, recruitment updates, career discussions and professional networking."
+  path="/community"
+/>
       <div className="min-h-screen bg-white px-5 pb-24 pt-24 text-slate-900">
 
         {/* Header */}

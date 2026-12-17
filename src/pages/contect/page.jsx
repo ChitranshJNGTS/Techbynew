@@ -14,6 +14,7 @@ import {
 
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
+import SEO from "../../components/SEO";
 
 const ContactUs = () => {
   const supportEmail = "support@techby.in";
@@ -58,7 +59,11 @@ const ContactUs = () => {
   return (
     <>
       <Navbar />
-
+      <SEO
+  title="Contact TechBy | Recruitment & Support"
+  description="Contact TechBy for recruitment enquiries, job-related assistance, vendor support, business partnerships and general questions. Email support@techby.in."
+  path="/contact-us"
+/>
       <main className="min-h-screen bg-[#f8fafc] pt-20">
         {/* Page Header */}
         <section className="border-b border-slate-200 bg-white">

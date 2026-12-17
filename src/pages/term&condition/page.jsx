@@ -18,6 +18,7 @@ import {
 import { Link } from "react-router-dom";
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
+import SEO from "../../components/SEO";
 
 const sections = [
   {
@@ -347,6 +348,11 @@ export default function TermsAndConditions() {
   return (
     <>
       <Navbar/>
+      <SEO
+  title="Terms & Conditions | TechBy"
+  description="Review the terms and conditions for using TechBy's job listings, recruitment services and career resources."
+  path="/terms-condition"
+/>
     <main className="min-h-screen bg-slate-50 text-slate-800">
       {/* Hero */}
       <section className="relative mt-15 overflow-hidden bg-slate-950">

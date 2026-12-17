@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { pageContent as content } from "../data/careerResourcesData";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import SEO from "./SEO";
 
 function SectionHeading({ eyebrow, title, description }) {
   return (
@@ -79,6 +80,11 @@ export default function CareerResources() {
   return (
     <>
     <Navbar/>
+    <SEO
+  title="Career Resources & Interview Preparation | TechBy"
+  description="Explore career guidance, interview preparation, professional development resources and practical job search information to support your career growth."
+  path="/career-resources"
+/>
     <main className="min-h-screen bg-white text-slate-800">
       {/* Hero */}
       <section className="relative overflow-hidden bg-slate-950">

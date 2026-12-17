@@ -27,6 +27,7 @@ import {
 
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
+import SEO from "../../components/SEO";
 
 // ==========================================
 // PLATFORM FEATURES
@@ -284,7 +285,11 @@ export default function About() {
   return (
     <div className="min-h-screen overflow-hidden bg-[#f7f9fc] text-slate-800">
       <Navbar />
-
+    <SEO
+  title="About TechBy | Jobs & Recruitment Platform"
+  description="Learn about TechBy, a career and recruitment platform connecting job seekers, recruiters, staffing vendors and employers through job opportunities and career resources."
+  path="/about-us"
+/>
       {/* HERO SECTION */}
 
       <section className="relative overflow-hidden bg-[#081B17] pt-32 pb-20 text-white sm:pt-36 sm:pb-28">

@@ -28,6 +28,7 @@ import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import { Link, useNavigate } from "react-router-dom";
 import AnnouncementBar from "../../components/AnnouncementBar";
+import SEO from "../../components/SEO";
 // ======================================================
 // API CONFIGURATION
 // ======================================================
@@ -416,6 +417,12 @@ export default function SubmissionTracker() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f5f7fb] text-slate-800">
       <Navbar />
+      <SEO
+  title="Candidate Submission | TechBy"
+  description="Submit candidate information for relevant recruitment opportunities through TechBy."
+  path="/vendor/candidate-submission"
+  noIndex={true}
+/>
       <AnnouncementBar/>
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className=" grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">

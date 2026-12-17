@@ -24,6 +24,7 @@ import {
 
 import RecentRecruiterJobs from "./RecentRecruiterJobs";
 import Footer from "./Footer";
+import SEO from "./SEO";
 
 // SERVICES
 const services = [
@@ -239,7 +240,11 @@ export default function TechByLanding() {
 
   return (
     <main className="overflow-hidden bg-white font-sans text-slate-900">
-
+<SEO
+  title="TechBy | Find IT Jobs & Recruitment Opportunities"
+  description="Discover the latest IT jobs, remote opportunities, contract positions, recruitment updates and career resources on TechBy. Connect with recruiters and explore career opportunities."
+  path="/"
+/>
       {/* HERO */}
       <section className="relative isolate overflow-hidden bg-[#071B18]">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_20%,rgba(16,185,129,0.19),transparent_42%)]" />

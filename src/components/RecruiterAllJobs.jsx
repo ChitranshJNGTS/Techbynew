@@ -29,6 +29,7 @@ import {
 import Footer from "./Footer";
 import Navbar from "./Navbar";
 import AnnouncementBar from "./AnnouncementBar";
+import SEO from "./SEO";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const API_URL = `${API_BASE_URL}/recruiter/jobs`;
@@ -659,6 +660,11 @@ const openJob = (job) => {
     <div className="min-h-screen overflow-x-clip bg-[#f5f7fb] text-slate-800">
       <Navbar />
       <AnnouncementBar />
+      <SEO
+  title="Latest IT Jobs & Remote Opportunities | TechBy"
+  description="Explore the latest IT job openings, remote jobs, contract positions and full-time opportunities. Find relevant jobs and connect with recruiters through TechBy."
+  path="/all-jobs"
+/>
 
       <main className="mx-auto w-full max-w-7xl px-3 pb-10 pt-4 sm:px-6 sm:pt-5 lg:px-8">
         {/* HERO */}

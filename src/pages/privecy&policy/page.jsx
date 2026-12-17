@@ -249,6 +249,56 @@ const sections = [
       </p>
     ),
   },
+  {
+  id: "analytics",
+  icon: Globe,
+  title: "12. Analytics and Website Usage",
+  content: (
+    <>
+      <p>
+        TechBy may use analytics services, including Google Analytics,
+        to understand website traffic, visitor interactions, and
+        platform performance.
+      </p>
+      <p>
+        These services may collect information such as device type,
+        browser information, pages visited, approximate location,
+        and interactions with the website.
+      </p>
+      <p>
+        Analytics providers process information according to their
+        applicable privacy policies and service terms.
+      </p>
+    </>
+  ),
+},
+{
+  id: "advertising",
+  icon: Cookie,
+  title: "13. Advertising and Advertising Cookies",
+  content: (
+    <>
+      <p>
+        TechBy may display advertisements through third-party
+        advertising providers, including Google, if advertising
+        services are enabled on the website.
+      </p>
+      <p>
+        Advertising providers may use cookies or similar technologies
+        to deliver, measure, and personalize advertisements according
+        to their policies and applicable requirements.
+      </p>
+      <p>
+        Users may manage advertising personalization through the
+        relevant advertising provider's settings.
+      </p>
+      <p>
+        Please review the privacy policies of third-party advertising
+        providers for additional information about their practices.
+      </p>
+    </>
+  ),
+},
 ];
 
 export default function PrivacyPolicy() {

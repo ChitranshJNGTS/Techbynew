@@ -25,6 +25,7 @@ import {
 import Navbar from "../components/Navbar";
 import AnnouncementBar from "../components/AnnouncementBar";
 import Footer from "../components/Footer";
+import SEO from "./SEO";
 
 // ================= API CONFIG =================
 
@@ -323,7 +324,12 @@ const CandidateDirectory = () => {
     <div className="min-h-screen bg-slate-50">
       <AnnouncementBar />
       <Navbar />
-
+      <SEO
+  title="Candidate Directory | TechBy"
+  description="Explore professional candidate profiles and recruitment information through TechBy, subject to applicable access and privacy permissions."
+  path="/candidates"
+  noIndex={true}
+/>
       <main
         id="candidate-list"
         className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"

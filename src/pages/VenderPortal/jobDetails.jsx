@@ -32,6 +32,7 @@ import {
 import Footer from "../../components/Footer";
 import Navbar from "../../components/Navbar";
 import ApplyNowButton from "../../components/ApplyNowButton";
+import SEO from "../../components/SEO";
 
 // ==========================================
 // HELPERS
@@ -578,6 +579,19 @@ export default function JobDetails() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#f5f7fb] text-slate-800">
       <Navbar />
+      <SEO
+  title={
+    job?.jobTitle
+      ? `${job.jobTitle} | TechBy Jobs`
+      : "Job Details | TechBy"
+  }
+  description={
+    job?.description
+      ? job.description.replace(/<[^>]*>/g, "").slice(0, 155)
+      : "Explore job details, requirements, location and application information on TechBy."
+  }
+  path={`/job-details/${jobId}`}
+/>
 
       {/* BREADCRUMB */}
 

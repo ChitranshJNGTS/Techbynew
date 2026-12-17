@@ -23,6 +23,7 @@ import {
 import { careersContent as content } from "../../data/careersData";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
+import SEO from "../../components/SEO";
 
 const iconMap = {
   BriefcaseBusiness,
@@ -372,6 +373,11 @@ export default function Careers() {
   return (
     <>
     <Navbar/>
+    <SEO
+  title="Careers at TechBy | Explore Opportunities"
+  description="Explore career opportunities at TechBy and learn about working with our recruitment and technology platform. Discover available positions and application details."
+  path="/careers"
+/>
     <main className="min-h-screen bg-white">
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-slate-950">
