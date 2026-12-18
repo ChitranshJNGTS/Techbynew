@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Ads from "./Ads"; // Update this path if Ads.jsx is in a different folder.
 import {
   ArrowRight,
   MapPin,
@@ -438,6 +439,13 @@ const JobsSidebar = ({ jobs, onOpenJob, onViewAll }) => {
         </div>
       </div>
 
+      {/* ADVERTISEMENT - 300x250 */}
+      <div className="flex justify-center overflow-hidden rounded-xl border border-slate-100 bg-white p-2">
+        <div className="w-[300px] min-h-[250px]">
+          <Ads type="300x250" />
+        </div>
+      </div>
+
       {/* TECHBY BENEFITS */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="mb-5">
@@ -522,6 +530,21 @@ const JobsSidebar = ({ jobs, onOpenJob, onViewAll }) => {
         </div>
       </div>
 
+      {/* ADVERTISEMENT - 468x60
+          The original 468px ad is scaled to fit the 320px sidebar.
+      */}
+      <div className="relative flex h-[41px] w-full items-start justify-center overflow-hidden rounded-xl border border-slate-100 bg-white">
+        <div
+          className="absolute left-1/2 top-0 h-[60px] w-[468px]"
+          style={{
+            transform: "translateX(-50%) scale(0.68)",
+            transformOrigin: "top center",
+          }}
+        >
+          <Ads type="468x60" />
+        </div>
+      </div>
+
       {/* RECRUITER INFORMATION */}
       <div className="overflow-hidden rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-white p-5">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-200">
@@ -570,7 +593,7 @@ const JobsSidebar = ({ jobs, onOpenJob, onViewAll }) => {
 
 export default function RecentRecruiterJobs({
   viewAllPath = "/all-jobs",
-  limit = 6,
+  limit = 10,
 }) {
   const navigate = useNavigate();
 

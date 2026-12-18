@@ -30,6 +30,7 @@ import Footer from "./Footer";
 import Navbar from "./Navbar";
 import AnnouncementBar from "./AnnouncementBar";
 import SEO from "./SEO";
+import Ads from "./Ads";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const API_URL = `${API_BASE_URL}/recruiter/jobs`;
@@ -796,16 +797,70 @@ const openJob = (job) => {
         {/* MAIN CONTENT */}
         <div className="mt-5 grid min-w-0 items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">
           {/* DESKTOP STICKY FILTER SIDEBAR */}
-          <aside className="sticky top-28 hidden min-w-0 self-start rounded-xl border border-slate-200 bg-white shadow-sm lg:block">
-            <div className="flex items-center gap-2 rounded-t-xl bg-slate-950/95 px-4 py-3 text-xs font-bold text-white">
-              <Filter size={15} className="text-emerald-400" />
-              Filters
-            </div>
+      {/* DESKTOP LEFT SIDEBAR */}
+<aside className="sticky top-28 hidden min-w-0 self-start space-y-4 lg:block">
 
-            <div className="space-y-4 p-3.5">
-              {filterContent}
-            </div>
-          </aside>
+  {/* FILTERS */}
+  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="flex items-center gap-2 rounded-t-xl bg-slate-950/95 px-4 py-3 text-xs font-bold text-white">
+      <Filter size={15} className="text-emerald-400" />
+      Filters
+    </div>
+
+    <div className="space-y-4 p-3.5">
+      {filterContent}
+    </div>
+  </div>
+
+  {/* ADVERTISEMENT 1 - 300x250 */}
+  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+    <p className="mb-1 text-center text-[9px] font-medium uppercase tracking-wider text-slate-400">
+      Advertisement
+    </p>
+
+    <div className="flex justify-center overflow-hidden">
+      <div
+        className="h-[200px] w-[240px] overflow-hidden"
+        style={{ opacity: 0.85 }}
+      >
+        <div
+          className="h-[250px] w-[300px]"
+          style={{
+            transform: "scale(0.8)",
+            transformOrigin: "top left",
+          }}
+        >
+          <Ads type="300x250" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* ADVERTISEMENT 2 - 468x60 */}
+  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm">
+    <p className="mb-1 text-center text-[9px] font-medium uppercase tracking-wider text-slate-400">
+      Advertisement
+    </p>
+
+    <div className="flex justify-center overflow-hidden">
+      <div
+        className="h-[31px] w-[234px] overflow-hidden"
+        style={{ opacity: 0.85 }}
+      >
+        <div
+          className="h-[60px] w-[468px]"
+          style={{
+            transform: "scale(0.5)",
+            transformOrigin: "top left",
+          }}
+        >
+          <Ads type="468x60" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+</aside>
 
           {/* JOB LIST */}
           <section className="min-w-0">

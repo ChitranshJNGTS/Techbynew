@@ -5,6 +5,7 @@ import { pageContent as content } from "../data/careerResourcesData";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import SEO from "./SEO";
+import Ads from "./Ads";
 
 function SectionHeading({ eyebrow, title, description }) {
   return (
@@ -80,6 +81,7 @@ export default function CareerResources() {
   return (
     <>
     <Navbar/>
+    {/* <Ads/> */}
     <SEO
   title="Career Resources & Interview Preparation | TechBy"
   description="Explore career guidance, interview preparation, professional development resources and practical job search information to support your career growth."
